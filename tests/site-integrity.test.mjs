@@ -2,18 +2,9 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { readText } from "./site-fixture.mjs";
+import { readText, routes } from "./site-fixture.mjs";
 
-const routes = [
-  "index.html",
-  "products.html",
-  "products/his-ca-001a-cable-comb.html",
-  "design-fabrication.html",
-  "about.html",
-  "contact.html",
-  "privacy.html",
-  "sitemap.html"
-];
+
 const repoRoot = new URL("../", import.meta.url);
 
 function attributeValue(attributes, name) {

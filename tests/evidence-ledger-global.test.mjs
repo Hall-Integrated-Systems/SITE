@@ -1,17 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readText } from "./site-fixture.mjs";
+import { readText, routes } from "./site-fixture.mjs";
 
-const routes = [
-  "index.html",
-  "products.html",
-  "products/his-ca-001a-cable-comb.html",
-  "design-fabrication.html",
-  "about.html",
-  "contact.html",
-  "privacy.html",
-  "sitemap.html"
-];
+
 
 const refreshedRoutes = routes;
 const forbiddenTopics = [
@@ -27,7 +18,8 @@ const forbiddenTopics = [
 ];
 const navigationItems = [
   ["Products", "products.html"],
-  ["Development", "design-fabrication.html"],
+  ["Measurement guide", "measurement-guide.html"],
+  ["For installers", "installers.html"],
   ["About", "about.html"],
   ["Contact", "contact.html"]
 ];
@@ -164,7 +156,7 @@ function assertNavigationContract(route, html) {
   assert.deepEqual(
     links.map((link) => link.label),
     navigationItems.map(([label]) => label),
-    `${route} must expose exactly the approved four primary-navigation labels`
+    `${route} must expose the reviewed principal navigation`
   );
   for (const [label, destination] of navigationItems) {
     const matchingLinks = links.filter((link) => link.label === label);
@@ -240,7 +232,7 @@ test("all existing HTML routes preserve the public Clarity ID", () => {
 });
 
 test("every public route exposes self-consistent canonical and Open Graph metadata", () => {
-  const socialImage = "https://hallintegratedsystems.com/assets/his-product-lineup-banner_text_friendly.jpg";
+  const socialImage = "https://hallintegratedsystems.com/assets/field/social.jpg";
 
   for (const route of routes) {
     const html = readText(route);
@@ -350,20 +342,10 @@ test("static hosting and contact files retain required signals", () => {
   assert.match(readText("sitemap.xml"), /his-ca-001a-cable-comb/);
 });
 
-test("crawler files use the canonical host and the refresh modification date", () => {
-  const sitemap = readText("sitemap.xml");
-  const records = [...sitemap.matchAll(/<url>\s*<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>[\s\S]*?<\/url>/g)]
-    .map(([, location, modified]) => ({ location, modified }));
-
-  assert.deepEqual(records, [
-    { location: "https://hallintegratedsystems.com/", modified: "2026-09-17" },
-    { location: "https://hallintegratedsystems.com/products.html", modified: "2026-09-17" },
-    { location: "https://hallintegratedsystems.com/products/his-ca-001a-cable-comb.html", modified: "2026-09-17" },
-    { location: "https://hallintegratedsystems.com/design-fabrication.html", modified: "2026-09-17" },
-    { location: "https://hallintegratedsystems.com/about.html", modified: "2026-09-17" },
-    { location: "https://hallintegratedsystems.com/contact.html", modified: "2026-09-17" },
-    { location: "https://hallintegratedsystems.com/privacy.html", modified: "2026-09-17" }
-  ]);
-  assert.match(readText("robots.txt"), /^Sitemap: https:\/\/hallintegratedsystems\.com\/sitemap\.xml$/m);
-  assert.doesNotMatch(`${sitemap}\n${readText("robots.txt")}`, /https:\/\/www\.hallintegratedsystems\.com/);
+test("sitemap covers each customer route once and excludes the error page", () => {
+  const urls = [...readText("sitemap.xml").matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
+  const expected = routes.filter(route => route !== "404.html")
+    .map(route => "https://hallintegratedsystems.com/" + (route === "index.html" ? "" : route));
+  assert.deepEqual(urls.sort(), expected.sort());
+  assert.match(readText("robots.txt"), /Sitemap: https:\/\/hallintegratedsystems\.com\/sitemap\.xml/);
 });

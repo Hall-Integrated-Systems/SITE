@@ -26,3 +26,10 @@ export function assertContainsInOrder(text, values) {
     previousIndex = index;
   }
 }
+
+export const routes = [
+  "index.html", "products.html", "products/speaker-spacer-rings.html",
+  "products/his-ca-001a-cable-comb.html", "studio.html", "measurement-guide.html",
+  "installers.html", "design-fabrication.html", "about.html", "contact.html",
+  "orders.html", "privacy.html", "sitemap.html", "404.html"
+];

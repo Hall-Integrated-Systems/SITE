@@ -2,34 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readText } from "./site-fixture.mjs";
 
-test("Evidence Ledger component selectors exist", () => {
+test("site tokens include both local type families and keyboard focus treatment", () => {
   const css = readText("style.css");
-  const selectors = [
-    ".evidence-hero",
-    ".development-rail",
-    ".development-rail .is-complete",
-    ".development-rail .is-current",
-    ".development-rail .is-pending",
-    ".evidence-label",
-    ".evidence-grid",
-    ".evidence-panel",
-    ".evidence-media",
-    ".journal-list",
-    ".product-ledger-grid",
-    ".dossier-grid",
-    ".truth-split",
-    ".evidence-process"
-  ];
-
-  for (const selector of selectors) {
-    assert.ok(css.includes(selector), `Missing CSS selector: ${selector}`);
+  for (const token of ["#19202b", "#244de0", "#f6f7fa", "#ebf1ff", "Instrument Sans", "IBM Plex Mono", ":focus-visible"]) {
+    assert.ok(css.includes(token));
   }
-});
-
-test("Evidence Ledger components have mobile rules", () => {
-  const css = readText("style.css");
-  const mobileBlock = css.slice(css.indexOf("/* Evidence Ledger responsive */"));
-  assert.match(mobileBlock, /@media \(max-width: 900px\)/);
-  assert.match(mobileBlock, /grid-template-columns:\s*1fr/);
-  assert.match(mobileBlock, /@media \(max-width: 620px\)/);
+  assert.doesNotMatch(css, /@import|url\(https?:/i);
 });

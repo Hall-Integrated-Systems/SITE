@@ -99,6 +99,7 @@ document.addEventListener("DOMContentLoaded", function () {
     function closeNavigation(restoreFocus) {
       navLinks.classList.remove("open");
       navToggle.setAttribute("aria-expanded", "false");
+      navToggle.textContent = "Menu";
       if (restoreFocus) {
         navToggle.focus();
       }
@@ -107,6 +108,7 @@ document.addEventListener("DOMContentLoaded", function () {
     navToggle.addEventListener("click", function () {
       var isOpen = navLinks.classList.toggle("open");
       navToggle.setAttribute("aria-expanded", String(isOpen));
+      navToggle.textContent = isOpen ? "Close" : "Menu";
     });
 
     navLinks.addEventListener("click", function (event) {

@@ -42,6 +42,6 @@ Do not claim products are tested, sold, shipped, certified, protected by issued 
 
 Use plain HTML, CSS, and JavaScript. Keep the site locally runnable without a build process.
 
-Use Arial, Helvetica, sans-serif only. Do not add external CDNs, Google Fonts, FontAwesome, Unsplash, or unnecessary third-party dependencies.
+Use the locally licensed Instrument Sans and IBM Plex Mono faces with system fallbacks. Keep font and image requests on the site origin.
 
 Maintain responsive design, semantic HTML, accessible labels and focus states, descriptive image alt text, and consistent header/footer navigation across pages.
