@@ -104,7 +104,7 @@ def products(launch):
     return hero("Installation hardware.", "Start with speaker fitment. Explore the ring designer or follow the development records for other mounting and routing hardware.") + f'<section id="speaker-fitment" class="wrap feature"><div>{plate()}</div><div><h2>Custom speaker spacer rings</h2><p>Define the mounting footprint, basket opening and spacing between faces for a circular speaker adapter.</p>{link("Explore spacer rings","@/"+RING)}{availability(launch)}</div></section>' + section(
         "Other product families", '<div id="mounting-routing">' + rows([
             ("Angled speaker adapters", "A development direction for installations that need a tilted mounting face. Ordering is unavailable."),
-            ("Mounting plates", "Studio includes a plate design tool for exploring an equipment layout. Physical plates are not offered for sale. "+link("Explore the plate tool","@PLATE")),
+            ("Mounting plates", "Model a plate that connects a round speaker to a round factory opening with two screw patterns. Physical plates are not offered for sale. "+link("Explore the plate tool","@PLATE")),
             ("Brackets &amp; standoffs", "Mounting concepts for packaging electronics around existing vehicle structure. Development inquiries are welcome."),
             ("Cable management", "The HIS-CA-001A four-wire comb has an archived REV-A working decision and CAD study. "+link("Read the August record","@/"+ARCHIVE))
         ])+'</div>') + spotlight("Have a fitment question?", "Include the speaker model and the obstruction you need to clear.", "@/contact.html", "Contact HIS")
