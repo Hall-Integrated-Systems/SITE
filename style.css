@@ -200,6 +200,8 @@ details{border-top:1px solid var(--line);padding:16px 0}details:first-of-type{ma
 .family-cards .path-art img[src$="mounting-plate.webp"]{object-fit:contain;background:#ebf1ff}
 .family-cards .path-art img[src$="printed-cable-comb.webp"]{object-position:50% 65%}
 .catalog-rows .family-state{display:inline-block;margin:0 0 5px}
+#stock-listings dd{overflow-wrap:anywhere}
+#stock-listings+.text-link{margin-top:14px}
 .comb-record .photo{max-width:567px;margin:20px 0 12px}
 .photo img[src$="printed-cable-comb.webp"]{height:auto;max-height:none;object-fit:contain}
 @media(max-width:1050px){.studio-button{gap:.7em}.navbar{gap:14px}}

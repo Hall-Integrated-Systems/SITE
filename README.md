@@ -34,6 +34,8 @@ Visit [the local homepage](http://127.0.0.1:8764/). The preview server binds to 
 
 The homepage, product catalog, six original supporting/detail routes and the product-family fragment URLs remain addressable. The new product route is `products/speaker-spacer-rings.html`. The Studio introduction, measurement guide, installer page and order support are `studio.html`, `measurement-guide.html`, `installers.html` and `orders.html`.
 
+The catalog pairs Customize in Studio with Ready-to-Ship at `products.html#ready-to-ship`. Both review states have an empty stock section. The [stock catalog contract](docs/stock-catalog.md) maps qualified fixed geometry, pack identity, approved retail pricing and available-to-promise stock from their owners to a read-only listing.
+
 ## Presentation and launch configuration
 
 The default static build presents HIS and prelaunch copy. Customers can enter the public Studio at its root or open the spacer configurator at `/spacer-ring/#design`. The plate tool uses `/spacer-ring/#plate`. Studio owns all projects, exports, estimates, prices, checkout, receipts and order management. The corporate site holds no pricing model or customer cart.

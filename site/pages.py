@@ -8,7 +8,7 @@ RING = "products/speaker-spacer-rings.html"
 ARCHIVE = "products/his-ca-001a-cable-comb.html"
 PAGES = {
     "index.html": ("Custom automotive audio components & installation hardware", "Your audio. Your dimensions. No compromises. Configure custom automotive audio hardware around your installation and explore the geometry in 3D in @STUDIO_NAME."),
-    "products.html": ("Custom audio components & product families", "Explore speaker spacer rings, mounting plates, angled adapters, amplifier brackets and cable management. See which design tools are available and which hardware is in development."),
+    "products.html": ("Custom audio components & product families", "Explore Ready-to-Ship hardware and customize speaker spacer rings in Studio. Browse mounting plates, angled adapters, amplifier brackets and cable management by development status."),
     RING: ("Custom speaker spacer rings", "Set the outside diameter, opening diameter and exact design height of a car speaker spacer. Preview the ring in @STUDIO_NAME."),
     "studio.html": ("Inside @STUDIO_NAME", "Enter your dimensions, explore supported features, rotate a spacer ring in 3D or lay out a speaker mounting plate. Save a project and refine it as your installation takes shape."),
     "measurement-guide.html": ("Speaker spacer measurement & fitment guide", "Measure speaker basket clearance, the mounting footprint and the available height between door hardware and trim before configuring a spacer ring."),
@@ -150,11 +150,17 @@ def family_list():
         for name, status, desc, action in families) + '</dl></div>'
 
 
-def products(launch):
+def products(launch, stock_feed):
     status = "Available to order · Supported configurations" if launch else "Prelaunch · Studio designer available"
     ring = f'<section id="speaker-fitment" class="wrap feature">{plate()}<div><p class="family-state">{status}</p><h2>Custom speaker spacer rings</h2><p>Set the mounting footprint, basket opening and height independently. Rotate the preview to inspect your design.</p>{link("Explore spacer rings","@/"+RING)}{availability(launch)}</div></section>'
-    return (hero("Custom audio<br><em>components.</em>", "Choose hardware by the job it needs to do. Each family lists its design tools and ordering status.")
-            + ring + section("Mounting, alignment &amp; routing", family_list())
+    paths = '<div class="actions">' + link("Customize in Studio", "@LAB", "button", "↗") + '</div>' + link("Ready-to-Ship", "#ready-to-ship", arrow="↓")
+    stock_status = "Check back for current stock availability." if stock_feed else "No stocked products are listed yet."
+    stocked = ('<section id="ready-to-ship" class="soft"><div class="section wrap"><h2>Ready-to-Ship</h2>'
+               '<p class="section-lead">Looking for a fixed size? Stock listings show the dimensions and pack size so you can compare them with your installation.</p>'
+               f'<div id="stock-listings" data-designer="@LAB"><p class="availability">{stock_status}</p></div>'
+               + link("Design a ring with your measurements", "@LAB") + '</div></section>')
+    return (hero("Custom audio<br><em>components.</em>", "Set your own dimensions in Studio, or check Ready-to-Ship availability for fixed-size hardware.", extras=paths)
+            + ring + stocked + section("Mounting, alignment &amp; routing", family_list())
             + '<section class="soft"><div class="wrap feature">' + comb_photo() + '<div><h2>Inside the cable-comb project</h2><p>See the physical print and the earlier engineering decisions about cable spacing, retention and mounting.</p>'
             + link("Read the development record","@/"+ARCHIVE) + '</div></div></section>')
 
@@ -225,9 +231,9 @@ def orders(launch):
     ])) + spotlight("Need help with an order?", "Use the support form and include your order reference if available.", "@/contact.html", "Get order support")
 
 
-def render_body(route, launch):
+def render_body(route, launch, stock_feed=False):
     if route == "index.html": return home(launch)
-    if route == "products.html": return products(launch)
+    if route == "products.html": return products(launch, stock_feed)
     if route == RING: return product(launch)
     if route == "studio.html": return studio(launch)
     if route == "installers.html": return installers(launch)

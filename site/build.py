@@ -19,16 +19,22 @@ FOOTER = [("Explore", [("Products", "products.html"), ("@STUDIO_NAME", "studio.h
           ("Customer care", [("Shipping & returns", "orders.html"), ("Privacy", "privacy.html"), ("Sitemap", "sitemap.html")])]
 
 
-def build(out, brand, launch, studio, lab, release=False):
+def build(out, brand, launch, studio, lab, release=False, stock_feed=False):
     variant = bool(brand or launch or studio != STUDIO or lab != LAB)
     preview = variant and not release
+    if stock_feed and not (release and launch):
+        raise ValueError("The stock projection requires a separately staged commercial release.")
     if variant and (out == ROOT or ROOT in out.parents):
         raise ValueError("Preview variants require a separate directory outside the repository.")
     if release and (out == ROOT or (out.exists() and any(out.iterdir()))):
         raise ValueError("Stage a release into a separate empty directory.")
     if not brand and any((out / "assets" / name).exists() for name in ["brand-wordmark.svg", "brand-symbol.svg", "brand-social.png"]):
         raise ValueError("Use a fresh output directory for the HIS artifact.")
+    if not stock_feed and (out / "stock-catalog.js").exists():
+        raise ValueError("Use a fresh output directory when staging a site without the stock feed.")
     out.mkdir(parents=True, exist_ok=True)
+    if stock_feed:
+        copy2(ROOT / "site" / "stock-catalog.js", out / "stock-catalog.js")
     if out != ROOT:
         copytree(ROOT / "assets", out / "assets", dirs_exist_ok=True, ignore=ignore_patterns("*.md"))
         for name in ["style.css", "script.js", "CNAME", "studio-contact-bridge.html", "studio-contact-bridge.js", "staticwebapp.config.json"]:
@@ -59,7 +65,8 @@ def build(out, brand, launch, studio, lab, release=False):
         def nav(label, path):
             current = ' aria-current="page"' if path == route else ''
             return f'<a href="{href(path)}"{current}>{escape(identity(label))}</a>'
-        body = identity(render_body(route, launch)).replace("@/", prefix).replace("@LAB", escape(lab, quote=True)).replace("@STUDIO", escape(studio, quote=True)).replace("@PLATE", escape(studio.rstrip("/") + "/spacer-ring/#plate", quote=True))
+        body = identity(render_body(route, launch, stock_feed)).replace("@/", prefix).replace("@LAB", escape(lab, quote=True)).replace("@STUDIO", escape(studio, quote=True)).replace("@PLATE", escape(studio.rstrip("/") + "/spacer-ring/#plate", quote=True))
+        catalog_script = '<script type="module" src="stock-catalog.js"></script>' if stock_feed and route == "products.html" else ''
         canonical = DOMAIN + ("" if route == "index.html" else route)
         foot = "".join('<div><strong>' + label + '</strong>' + "".join(nav(*item) for item in links) + '</div>' for label, links in FOOTER)
         menu = "".join("<li>" + nav(*item) + "</li>" for item in NAV + [("Contact", "contact.html")])
@@ -102,7 +109,7 @@ const tag = document.createElement('script'); tag.async = true; tag.src = 'https
 <main id="main" tabindex="-1">{body}</main>
 <footer class="site-footer"><div class="wrap footer-grid"><div><a class="brand" href="{href('index.html')}">{brand_lockup}</a><p>Automotive audio hardware engineered, manufactured and sold by Hall Integrated Systems, LLC.</p></div>{foot}</div>
 <div class="wrap copyright">© 2026 Hall Integrated Systems, LLC.</div></footer>
-<script src="{href('script.js')}" defer></script></body></html>
+<script src="{href('script.js')}" defer></script>{catalog_script}</body></html>
 """
         if route == "404.html":
             html = html.replace('<meta charset="utf-8">','<meta charset="utf-8"><base href="/">')
@@ -121,6 +128,7 @@ if __name__ == "__main__":
     cli.add_argument("--lab-url", default=LAB)
     cli.add_argument("--release", action="store_true", help="Stage approved public copy in a separate output directory")
     cli.add_argument("--approved-shop-origin", help="Approved permanent commercial Studio HTTPS origin for a launch artifact")
+    cli.add_argument("--include-stock-feed", action="store_true", help="Include the read-only approved stock catalog client in a staged commercial release")
     args = cli.parse_args()
     if args.release and (args.launch_preview or args.studio_url != STUDIO or args.lab_url != LAB):
         cli.error("Release builds require canonical Studio links and cannot use preview overrides.")
@@ -130,4 +138,6 @@ if __name__ == "__main__":
                 origin.username or origin.password or origin.path not in ("", "/") or origin.query or origin.fragment):
             cli.error("Supply a permanent HTTPS origin with --release.")
         args.lab_url = f"https://{origin.netloc}/spacer-ring/#design"
-    build(args.out.resolve(), json.loads(args.brand_file.read_text(encoding="utf-8-sig")) if args.brand_file else None, args.launch_preview or bool(args.approved_shop_origin), args.studio_url, args.lab_url, args.release)
+    if args.include_stock_feed and not (args.release and args.approved_shop_origin):
+        cli.error("The stock feed requires --release and --approved-shop-origin.")
+    build(args.out.resolve(), json.loads(args.brand_file.read_text(encoding="utf-8-sig")) if args.brand_file else None, args.launch_preview or bool(args.approved_shop_origin), args.studio_url, args.lab_url, args.release, args.include_stock_feed)
