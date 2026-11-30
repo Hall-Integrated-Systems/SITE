@@ -12,9 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 DOMAIN = "https://hallintegratedsystems.com/"
 NAV = [("Products", "products.html"), ("Measurement guide", "measurement-guide.html"),
        ("For installers", "installers.html"), ("About", "about.html")]
-FOOTER = [("Explore", [("Products", "products.html"), ("Design Studio", "studio.html"),
+FOOTER = [("Explore", [("Products", "products.html"), ("@STUDIO_NAME", "studio.html"),
                        ("Measurement guide", "measurement-guide.html"), ("For installers", "installers.html")]),
-          ("Company", [("About HIS", "about.html"), ("Development records", "design-fabrication.html"),
+          ("Company", [("About @BRAND_NAME", "about.html"), ("Development records", "design-fabrication.html"),
                        ("Contact & support", "contact.html")]),
           ("Customer care", [("Shipping & returns", "orders.html"), ("Privacy", "privacy.html"), ("Sitemap", "sitemap.html")])]
 
@@ -26,7 +26,7 @@ def build(out, brand, launch, studio, lab, release=False):
         raise ValueError("Preview variants require a separate directory outside the repository.")
     if release and (out == ROOT or (out.exists() and any(out.iterdir()))):
         raise ValueError("Stage a release into a separate empty directory.")
-    if not brand and any((out / "assets" / name).exists() for name in ["brand-wordmark.svg", "brand-symbol.svg"]):
+    if not brand and any((out / "assets" / name).exists() for name in ["brand-wordmark.svg", "brand-symbol.svg", "brand-social.png"]):
         raise ValueError("Use a fresh output directory for the HIS artifact.")
     out.mkdir(parents=True, exist_ok=True)
     if out != ROOT:
@@ -35,7 +35,18 @@ def build(out, brand, launch, studio, lab, release=False):
             copy2(ROOT / name, out / name)
     (out / "products").mkdir(exist_ok=True)
     brand_name = brand["name"] if brand else "Hall Integrated Systems"
+    studio_name = brand_name + " Studio" if brand else "Hall Design Studio"
+    social_asset = "assets/field/social.jpg"
+
+    def identity(value):
+        return value.replace("@STUDIO_NAME", studio_name).replace("@BRAND_NAME", brand_name)
+
     if brand:
+        if brand.get("social_image"):
+            social_asset = "assets/brand-social.png"
+            copy2(brand["social_image"], out / social_asset)
+        if brand.get("studio_image"):
+            copy2(brand["studio_image"], out / "assets/field/studio-workspace.webp")
         copy2(brand["wordmark"], out / "assets/brand-wordmark.svg")
         copy2(brand["symbol"], out / "assets/brand-symbol.svg")
     public_pages = [p for p in PAGES if p != "404.html"]
@@ -47,18 +58,19 @@ def build(out, brand, launch, studio, lab, release=False):
                       '<img src="' + href("assets/his-mark.png") + '" width="40" height="40" alt="HIS circuit mark"><span>Hall Integrated<br>Systems</span>')
         def nav(label, path):
             current = ' aria-current="page"' if path == route else ''
-            return f'<a href="{href(path)}"{current}>{label}</a>'
-        body = render_body(route, launch).replace("@/", prefix).replace("@LAB", escape(lab, quote=True)).replace("@STUDIO", escape(studio, quote=True)).replace("@PLATE", escape(studio.rstrip("/") + "/spacer-ring/#plate", quote=True))
+            return f'<a href="{href(path)}"{current}>{escape(identity(label))}</a>'
+        body = identity(render_body(route, launch)).replace("@/", prefix).replace("@LAB", escape(lab, quote=True)).replace("@STUDIO", escape(studio, quote=True)).replace("@PLATE", escape(studio.rstrip("/") + "/spacer-ring/#plate", quote=True))
         canonical = DOMAIN + ("" if route == "index.html" else route)
         foot = "".join('<div><strong>' + label + '</strong>' + "".join(nav(*item) for item in links) + '</div>' for label, links in FOOTER)
         menu = "".join("<li>" + nav(*item) + "</li>" for item in NAV + [("Contact", "contact.html")])
-        if brand:
-            studio_name = escape(brand_name) + " Studio"
-            body = body.replace("Hall Design Studio", studio_name)
-            title = title.replace("Hall Design Studio", studio_name)
-            description = description.replace("Hall Design Studio", studio_name)
-        page_title = escape(f"{title} | {brand_name}")
-        tagline = '<p>' + escape(brand["tagline"]) + '</p>' if brand else ''
+        page_title = escape(identity(title) + " | " + brand_name)
+        description = identity(description)
+        tagline = '<span class="tagline">' + escape(brand["tagline"]) + '</span>' if brand else ''
+        brand_lockup = '<span class="brand-lockup">' + brand_html + tagline + '</span>' if brand else brand_html
+        studio_label = escape(studio_name) if brand else "Open Studio"
+        image_alt = (f"{brand_name}. Your audio. Your dimensions. No compromises. " + brand["tagline"] if brand and brand.get("social_image") else "Digital automotive speaker spacer reference")
+        brand_home_label = escape(brand_name + (". " + brand["tagline"] if brand else "") + " Home")
+        preview_notice = '<aside class="preview-note">Private launch preview · Ordering is disabled.</aside>' if preview and launch else ''
         robots = '<meta name="robots" content="noindex,nofollow">' if preview or route == "404.html" else ''
         # Restrict the retained analytics integration to the actual corporate site.
         analytics = "" if preview else """<script>
@@ -73,20 +85,22 @@ const tag = document.createElement('script'); tag.async = true; tag.src = 'https
 <title>{page_title}</title><meta name="description" content="{escape(description)}">{robots}
 <link rel="canonical" href="{canonical}"><meta property="og:type" content="website">
 <meta property="og:url" content="{canonical}"><meta property="og:title" content="{page_title}">
-<meta property="og:description" content="{escape(description)}"><meta property="og:image" content="{DOMAIN}assets/field/social.jpg">
+<meta property="og:description" content="{escape(description)}"><meta property="og:image" content="{DOMAIN}{social_asset}">
+<meta property="og:site_name" content="{escape(brand_name)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{escape(image_alt)}"><meta name="twitter:image" content="{DOMAIN}{social_asset}"><meta name="twitter:image:alt" content="{escape(image_alt)}">
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#19202B">
 <link rel="icon" href="{href('assets/brand-symbol.svg' if brand else 'assets/his-mark.png')}">
 <link rel="preload" as="font" href="{href('assets/fonts/instrument-sans.woff2')}" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{href('style.css')}">{analytics}</head><body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-header"><nav class="navbar wrap" aria-label="Main navigation">
-<a class="brand" href="{href('index.html')}" aria-label="{escape(brand_name)} home">{brand_html}</a>
+{preview_notice}<header class="site-header"><nav class="navbar wrap" aria-label="Main navigation">
+<a class="brand" href="{href('index.html')}" aria-label="{brand_home_label}">{brand_lockup}</a>
 <button class="nav-toggle" aria-controls="primary-navigation" aria-expanded="false" type="button">Menu</button>
 <ul class="nav-links" id="primary-navigation">{menu}</ul>
-<a class="studio-button" href="{escape(studio)}">Open Studio <span aria-hidden="true">↗</span></a>
+<a class="studio-button" href="{escape(studio)}" aria-label="Open {escape(studio_name)}"><span class="studio-full">{studio_label}</span><span class="studio-short" aria-hidden="true">Studio</span> <span aria-hidden="true">↗</span></a>
 </nav></header>
 <main id="main" tabindex="-1">{body}</main>
-<footer class="site-footer"><div class="wrap footer-grid"><div><a class="brand" href="{href('index.html')}">{brand_html}</a>{tagline}<p>Automotive installation hardware<br>by Hall Integrated Systems, LLC.</p></div>{foot}</div>
+<footer class="site-footer"><div class="wrap footer-grid"><div><a class="brand" href="{href('index.html')}">{brand_lockup}</a><p>Automotive audio hardware engineered, manufactured and sold by Hall Integrated Systems, LLC.</p></div>{foot}</div>
 <div class="wrap copyright">© 2026 Hall Integrated Systems, LLC.</div></footer>
 <script src="{href('script.js')}" defer></script></body></html>
 """
@@ -101,7 +115,7 @@ const tag = document.createElement('script'); tag.async = true; tag.src = 'https
 if __name__ == "__main__":
     cli = ArgumentParser(description=__doc__)
     cli.add_argument("--out", type=Path, default=ROOT)
-    cli.add_argument("--brand-file", type=Path, help="Private JSON containing name, tagline and absolute wordmark and symbol paths")
+    cli.add_argument("--brand-file", type=Path, help="Private JSON containing name, tagline and absolute wordmark, symbol and social_image paths")
     cli.add_argument("--launch-preview", action="store_true", help="Review launch copy only. Studio controls transactions.")
     cli.add_argument("--studio-url", default=STUDIO)
     cli.add_argument("--lab-url", default=LAB)

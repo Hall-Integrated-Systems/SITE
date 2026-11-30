@@ -7,20 +7,20 @@ LAB = STUDIO + "spacer-ring/#design"
 RING = "products/speaker-spacer-rings.html"
 ARCHIVE = "products/his-ca-001a-cable-comb.html"
 PAGES = {
-    "index.html": ("Custom automotive speaker spacers & Design Studio", "Design an automotive speaker spacer around your mounting surface, basket opening and available depth. Explore Hall Design Studio and the fitment guide."),
-    "products.html": ("Automotive installation hardware", "Explore custom speaker spacer rings, digital design tools and the development status of automotive mounting and cable-management hardware."),
-    RING: ("Custom speaker spacer rings", "Set the outside diameter, opening diameter and exact design height of a car speaker spacer. Preview the ring in Hall Design Studio."),
-    "studio.html": ("How Hall Design Studio works", "Learn how to configure, inspect and save a spacer-ring design in the browser with Hall Design Studio."),
+    "index.html": ("Custom automotive audio components & installation hardware", "Your audio. Your dimensions. No compromises. Configure custom automotive audio hardware around your installation and explore the geometry in 3D in @STUDIO_NAME."),
+    "products.html": ("Custom audio components & product families", "Explore speaker spacer rings, mounting plates, angled adapters, amplifier brackets and cable management. See which design tools are available and which hardware is in development."),
+    RING: ("Custom speaker spacer rings", "Set the outside diameter, opening diameter and exact design height of a car speaker spacer. Preview the ring in @STUDIO_NAME."),
+    "studio.html": ("Inside @STUDIO_NAME", "Enter your dimensions, explore supported features, rotate a spacer ring in 3D or lay out a speaker mounting plate. Save a project and refine it as your installation takes shape."),
     "measurement-guide.html": ("Speaker spacer measurement & fitment guide", "Measure speaker basket clearance, the mounting footprint and the available height between door hardware and trim before configuring a spacer ring."),
-    "installers.html": ("Speaker fitment for installers", "Plan repeatable automotive speaker installations. Record mounting dimensions, revise a spacer project in Studio and contact HIS with professional inquiries."),
-    "about.html": ("About Hall Integrated Systems", "Meet the Florida company and founder developing original automotive speaker fitment, mounting and routing hardware."),
-    "design-fabrication.html": ("Development & engineering records", "Review the digital reference ring, photographed spacer prototypes and the historical HIS cable-comb design record."),
-    ARCHIVE: ("HIS-CA-001A cable comb · August 2026 archive", "Read the August 2026 cable-comb dossier, including the REV-A working decision, CAD capture and outstanding physical evaluations."),
+    "installers.html": ("Custom audio hardware for installers", "Document vehicle clearances, compare mounting patterns and save a component design in @STUDIO_NAME. Contact the team with a professional fitment inquiry."),
+    "about.html": ("About @BRAND_NAME", "Meet Hall Integrated Systems, LLC, the engineering company, manufacturer and legal seller behind this automotive audio hardware."),
+    "design-fabrication.html": ("Development & engineering records", "Explore digital ring geometry, photographed spacer samples, a printed cable comb and the earlier engineering decisions behind the hardware."),
+    ARCHIVE: ("Printed cable comb & REV-A archive", "See the photographed printed cable comb and revisit the August 2026 four-channel REV-A design decision and CAD study."),
     "contact.html": ("Contact & customer support", "Ask Hall Integrated Systems about speaker spacer measurements, Studio projects, professional inquiries or order support."),
     "orders.html": ("Shipping, orders & returns", "Find order and receipt support, shipping eligibility and help requesting a return from Hall Integrated Systems."),
     "privacy.html": ("Privacy & seller information", "How Hall Integrated Systems, LLC handles website inquiries, Microsoft Clarity analytics and customer support."),
     "sitemap.html": ("Site directory", "Find the products, Studio, measurement guide, engineering records and support pages."),
-    "404.html": ("Page not found", "Find your way back to the Hall Integrated Systems product catalog or Design Studio.")
+    "404.html": ("Page not found", "Find your way back to the @BRAND_NAME product catalog or @STUDIO_NAME.")
 }
 
 
@@ -90,24 +90,73 @@ def dim_guide():
     ]) + '</div></div>'
 
 
+def open_studio():
+    return '<div class="actions">' + link("Open @STUDIO_NAME", "@STUDIO", "button", "↗") + '</div>'
+
+
+def comb_photo():
+    return photo("assets/field/printed-cable-comb.webp",
+                 "Printed black cable comb on its mounting base, with a row of circular cable openings",
+                 "HIS-CA-001A · Photographed printed cable comb")
+
+
+def product_cards(launch):
+    ring_status = "Supported configurations available" if launch else "Prelaunch · Designer available"
+    cards = [
+        ("Speaker spacer rings", ring_status, "prototype.webp",
+         "Two blue printed speaker spacer samples", "Set the footprint, opening and exact design height.",
+         "Explore spacer rings", "@/" + RING),
+        ("Speaker mounting plates", "Design tool available", "mounting-plate.webp",
+         "Digital mounting plate layout showing the center opening and fastener patterns",
+         "Lay out the speaker and factory mounting patterns on one plate.", "Explore the plate tool", "@PLATE"),
+        ("Cable management", "Development · Printed prototype", "printed-cable-comb.webp",
+         "Black printed cable comb with a row of cable openings on its mounting base",
+         "A printed cable comb for organizing runs along an installation panel.", "View the cable comb", "@/" + ARCHIVE),
+    ]
+    items = []
+    for name, status, filename, alt, description, label, url in cards:
+        items.append(f'<article><div class="path-art"><img src="@/assets/field/{filename}" loading="lazy" alt="{alt}"></div>'
+                     f'<p class="family-state">{status}</p><h3>{name}</h3><p>{description}</p>{link(label,url)}</article>')
+    return '<div class="paths family-cards">' + "".join(items) + '</div>'
+
+
 def home(launch):
-    return hero("Speaker spacers.<br><em>Your dimensions.</em>", "Need 17 mm of stand-off? Enter that height in Hall Design Studio, then size the opening and outside diameter for your speaker.",
-                plate(), actions(launch) + link("View spacer rings", "@/"+RING) + availability(launch)) + section(
-        "Start with the install.", '<div class="paths">' +
-        '<article><div class="path-art drawing-art">' + dimension_diagram() + '</div><h3>Measure the opening</h3><p>Find the mounting footprint, basket clearance and height your door can accommodate.</p>' + link("Measurement guide","@/measurement-guide.html") + '</article>' +
-        '<article><div class="path-art prototype-art"><img src="@/assets/field/prototype.webp" loading="lazy" alt="Two blue spacer-ring prototypes photographed off the print bed"></div><h3>Explore spacer rings</h3><p>Compare the digital reference with early print samples and see what you can configure.</p>' + link("Product details","@/"+RING) + '</article>' +
-        '<article><div class="path-art"><img src="@/assets/products/website-photo-edits/his-amplifier-drawer-angle-retouched-v2.jpg" loading="lazy" alt="Retouched photograph of an amplifier mounting prototype"></div><h3>Plan a shop project</h3><p>Keep dimensions with the job and share the mounting constraints behind a fitment question.</p>' + link("For installers","@/installers.html") + '</article></div>') + spotlight(
-        "From measurements to a model.", "Enter your dimensions, rotate the preview and save the project for another revision.", "@/studio.html", "How Studio works")
+    lead = ("Design custom automotive audio components around your installation. "
+            "Choose the dimensions and supported features, then see your design in 3D.")
+    pricing = ("See calculated pricing as you configure commercially supported hardware." if launch else
+               "At launch, commercially supported configurations will show a calculated price as you design. Ordering is not open yet.")
+    intro = hero("Your audio.<br><em>Your dimensions.</em><br>No compromises.", lead, plate(),
+                 open_studio() + link("Explore components", "@/products.html") + f'<p class="availability">{pricing}</p>')
+    families = section("Choose your component.", product_cards(launch) + link("Browse all product families", "@/products.html"),
+                       "Start with a speaker spacer ring, explore a mounting plate layout or follow a component in development.")
+    return intro + families + spotlight("Take the measurements to Studio.",
+        "Measure the footprint, opening and clearance at the installation point. Your measurements become the starting dimensions for the design.",
+        "@/measurement-guide.html", "Open the measurement guide")
+
+
+def family_list():
+    families = [
+        ("Mounting plates", "Design tool available · Hardware in development",
+         "Model a speaker mounting plate with separate speaker and factory screw patterns.", link("Open plate designer","@PLATE")),
+        ("Angled speaker adapters", "In development",
+         "An angled mounting face would let an installer change the direction a speaker faces.", ""),
+        ("Amplifier brackets", "In development",
+         "Brackets and standoffs for positioning electronics around vehicle structure and preserving service access.", ""),
+        ("Cable management", "Printed prototype · In development",
+         "A physical cable-comb print is documented alongside the earlier four-channel CAD study.", link("View the printed cable comb","@/"+ARCHIVE)),
+    ]
+    return '<div id="mounting-routing"><dl class="rows catalog-rows">' + "".join(
+        f'<div><dt>{name}</dt><dd><span class="family-state">{status}</span><p>{desc}</p>{action}</dd></div>'
+        for name, status, desc, action in families) + '</dl></div>'
 
 
 def products(launch):
-    return hero("Installation hardware.", "Start with speaker fitment. Explore the ring designer or follow the development records for other mounting and routing hardware.") + f'<section id="speaker-fitment" class="wrap feature"><div>{plate()}</div><div><h2>Custom speaker spacer rings</h2><p>Define the mounting footprint, basket opening and spacing between faces for a circular speaker adapter.</p>{link("Explore spacer rings","@/"+RING)}{availability(launch)}</div></section>' + section(
-        "Other product families", '<div id="mounting-routing">' + rows([
-            ("Angled speaker adapters", "A development direction for installations that need a tilted mounting face. Ordering is unavailable."),
-            ("Mounting plates", "Model a plate that connects a round speaker to a round factory opening with two screw patterns. Physical plates are not offered for sale. "+link("Explore the plate tool","@PLATE")),
-            ("Brackets &amp; standoffs", "Mounting concepts for packaging electronics around existing vehicle structure. Development inquiries are welcome."),
-            ("Cable management", "The HIS-CA-001A four-wire comb has an archived REV-A working decision and CAD study. "+link("Read the August record","@/"+ARCHIVE))
-        ])+'</div>') + spotlight("Have a fitment question?", "Include the speaker model and the obstruction you need to clear.", "@/contact.html", "Contact HIS")
+    status = "Available to order · Supported configurations" if launch else "Prelaunch · Studio designer available"
+    ring = f'<section id="speaker-fitment" class="wrap feature">{plate()}<div><p class="family-state">{status}</p><h2>Custom speaker spacer rings</h2><p>Set the mounting footprint, basket opening and height independently. Rotate the preview to inspect your design.</p>{link("Explore spacer rings","@/"+RING)}{availability(launch)}</div></section>'
+    return (hero("Custom audio<br><em>components.</em>", "Choose hardware by the job it needs to do. Each family lists its design tools and ordering status.")
+            + ring + section("Mounting, alignment &amp; routing", family_list())
+            + '<section class="soft"><div class="wrap feature">' + comb_photo() + '<div><h2>Inside the cable-comb project</h2><p>See the physical print and the earlier engineering decisions about cable spacing, retention and mounting.</p>'
+            + link("Read the development record","@/"+ARCHIVE) + '</div></div></section>')
 
 
 def product(launch):
@@ -115,12 +164,12 @@ def product(launch):
 
 
 def guide():
-    return hero("Measure for a<br><em>speaker spacer.</em>", "Start at the actual mounting face. A speaker’s nominal size alone leaves out the basket, the door structure and the space behind the grille.") + section("Record these three dimensions", dim_guide()) + section("Check the full installation envelope", rows([
+    return hero("Measure for a<br><em>speaker spacer.</em>", "Measure at the actual mounting face. Use these dimensions in @STUDIO_NAME to design around the basket, the door structure and the space behind the grille.") + section("Record these three dimensions", dim_guide()) + section("Check the full installation envelope", rows([
         ("Behind the speaker", "With the vehicle safely parked, account for the glass through its full travel, the regulator, connectors, terminals and wiring. Follow the vehicle service procedure for trim and door electronics."),
         ("In front of the speaker", "Allow for the speaker surround and its movement, grille depth, trim clips and any gasket stack. Check clearance with the trim in its installed position."),
         ("On the mounting face", "Confirm the footprint sits on a continuous bearing surface. Record the screw pattern, available thread engagement and any gasket thickness separately. A circular preview does not establish hole alignment."),
         ("Before installation", "Compare the model against the speaker drawing and your measured opening. Dry-fit the assembly and check every clearance before final fastening.")
-    ]), "Measure in a single unit and record the smallest clearance at each obstruction. Keep a sketch with your project.") + spotlight("Bring your measurements into Studio.", "Start with the outside diameter, then enter the opening and your chosen height.", "@LAB", "Open the ring designer")
+    ]), "Measure in a single unit and record the smallest clearance at each obstruction. Keep a sketch with your project.") + spotlight("Bring your measurements into @STUDIO_NAME.", "Start with the outside diameter, then enter the opening and your chosen height.", "@LAB", "Open the ring designer")
 
 
 def studio_workspace():
@@ -130,21 +179,25 @@ def studio_workspace():
 
 
 def studio(launch):
-    return hero("Hall Design Studio.", "A browser-based workspace for turning installation measurements into a spacer-ring project. Start a design, inspect it in 3D and come back to revise it.", studio_workspace(), actions(launch) + availability(launch)) + section(
-        "From the door to the design", rows([
-            ("1. Measure the mounting space", 'Record the footprint, basket opening and available height. '+link("Read the fitment guide", "@/measurement-guide.html")),
-            ("2. Configure the ring", "Choose your units, enter the three dimensions and rotate the preview to see the relationship between them. Resolve any validation messages before continuing."),
-            ("3. Keep your project", "Use Studio’s project controls to save your work and export the available design files. Keep a copy with the installation measurements."),
-            ("4. " + ("Review pricing &amp; checkout" if launch else "Review the design"), "For supported selections, review the calculated price and proceed to checkout in Studio." if launch else "Return to the project when you have updated measurements. Commercial ordering is still closed.")
-        ])) + spotlight("Looking for your workspace?", "Use the Studio home screen to find the available design tools.", "@STUDIO", "Open Studio home")
+    lead = ("Choose a component and enter the dimensions you measured in the vehicle. "
+            "Rotate the ring in 3D or lay out the two mounting patterns of a speaker plate.")
+    pricing = ("See calculated pricing immediately for commercially supported configurations." if launch else
+               "When ordering opens, Studio will calculate prices immediately for commercially supported configurations.")
+    return (hero("@STUDIO_NAME.", lead, studio_workspace(), open_studio() + availability(launch))
+            + section("From the installation to a design", rows([
+                ("Choose your geometry", "For a spacer ring, set outside diameter, opening and thickness. For a mounting plate, define the speaker and factory fastener patterns."),
+                ("Inspect the design", "Rotate the ring, compare top and side views, and check the measurements against the actual speaker and mounting surface."),
+                ("Save a revision", "Keep the project with your installation measurements. Reopen and revise it as the job changes."),
+                ("Calculated pricing", pricing)]))
+            + spotlight("Start with a measured part.", "Use the guide to record the footprint and clearances before you enter dimensions.", "@/measurement-guide.html", "Measurement guide"))
 
 
 def installers(launch):
-    return hero("For installers.", "Keep a repeatable fitment record from the first door measurement to the next revision. Start a ring project or ask HIS about a mounting constraint.", photo("assets/products/website-photo-edits/his-amplifier-drawer-functional-tray-v3.jpg","Automotive amplifier and electronics mounting tray prototype","Retouched prototype photograph · Electronics mounting tray"), actions(launch) + link("Professional inquiries","@/contact.html")) + section("What to keep with the job", rows([
+    return hero("For installers.", "Keep a repeatable fitment record from the first door measurement to the next revision. Use @STUDIO_NAME to size a spacer or lay out a mounting plate for the job.", photo("assets/products/website-photo-edits/his-amplifier-drawer-functional-tray-v3.jpg","Automotive amplifier and electronics mounting tray prototype","Retouched prototype photograph · Electronics mounting tray"), open_studio() + link("Professional inquiries","@/contact.html")) + section("What to keep with the job", rows([
         ("Vehicle &amp; position", "Record year, make, model, trim and speaker location. Include any factory adapter or trim differences between sides."),
         ("Speaker &amp; dimensions", "Keep the speaker part number, manufacturer’s drawing, measured opening, footprint and clearance envelope. Identify units on each measurement."),
-        ("Revision &amp; handoff", "Save the project when dimensions change. Include the revision, quantity and the unresolved constraint when you contact HIS.")
-    ])) + spotlight("Discuss a shop project.", "For repeat configurations, unusual door geometry or a development inquiry, include the measurements and the specific fit question.", "@/contact.html", "Contact HIS")
+        ("Revision &amp; handoff", "Save the project when dimensions change. Include the revision, quantity and the unresolved constraint when you contact the team.")
+    ])) + spotlight("Discuss a shop project.", "For repeat configurations, unusual door geometry or a development inquiry, include the measurements and the specific fit question.", "@/contact.html", "Contact support")
 
 
 def development():
@@ -155,10 +208,10 @@ def development():
 
 
 def about():
-    return hero("Hall Integrated<br><em>Systems.</em>", "Hall Integrated Systems, LLC is a Florida engineering company and manufacturer developing automotive installation hardware. Its first commercial product family in preparation is the custom speaker spacer ring.", photo("assets/field/founder.webp","Tyler Hall, founder of Hall Integrated Systems","Tyler Hall · Founder, Hall Integrated Systems"), link("Explore the hardware","@/products.html")) + section("Built around installation constraints", rows([
+    return hero("About @BRAND_NAME.", "Hall Integrated Systems, LLC engineers and manufactures automotive audio hardware around the dimensions of individual installations. Speaker spacer rings are the first product family.", photo("assets/field/founder.webp","Tyler Hall, founder of Hall Integrated Systems","Tyler Hall · Founder, Hall Integrated Systems"), link("Explore the hardware","@/products.html")) + section("Built around installation constraints", rows([
         ("The starting point", "Speaker baskets, trim panels and mounting surfaces rarely leave the same clearances. HIS develops parts around those measured constraints."),
         ("The company", "Founder Tyler Hall brings an aviation-informed approach to recording design decisions, inspecting evidence and revising hardware."),
-        ("The seller", "Hall Integrated Systems, LLC is the legal seller and manufacturer. Contact the company directly for product and order support. "+link("Contact HIS","@/contact.html"))
+        ("The seller", "Hall Integrated Systems, LLC is the legal seller, engineering company and manufacturer. Contact the company directly for product and order support. "+link("Contact HIS","@/contact.html"))
     ]))
 
 
@@ -179,12 +232,15 @@ def render_body(route, launch):
     if route == "studio.html": return studio(launch)
     if route == "installers.html": return installers(launch)
     if route == "measurement-guide.html": return guide()
-    if route == "design-fabrication.html": return development() + section("Earlier planning records", (PARTS / "history.html").read_text(encoding="utf-8"))
+    if route == "design-fabrication.html": return development() + section("Printed cable comb", comb_photo() + link("Open the cable-comb record","@/"+ARCHIVE), cls="comb-record") + section("Earlier planning records", (PARTS / "history.html").read_text(encoding="utf-8"))
     if route == "about.html": return about()
     if route == "orders.html": return orders(launch)
-    if route == ARCHIVE: return '<aside class="archive-note"><div class="wrap">Historical record · August 2026. Status and pending work below reflect the date of this record.</div></aside><div class="dossier wrap">' + (PARTS / "archive.html").read_text(encoding="utf-8") + '</div>'
+    if route == ARCHIVE:
+        latest = hero("Printed cable comb.", "The HIS-CA-001A cable-management project explores how to organize a bank of cables on a mounting panel. The photograph shows a physical print. This family is in development.", comb_photo())
+        archive_note = '<aside class="archive-note"><div class="wrap">August 2026 archive · The four-channel REV-A study below records the design and open questions at that time.</div></aside>'
+        return latest + archive_note + '<div class="dossier wrap">' + (PARTS / "archive.html").read_text(encoding="utf-8") + '</div>'
     if route == "contact.html":
-        return hero("Contact &amp; support.", "Ask a fitment question, discuss a shop project or get help with an order.") + '<section class="wrap contact-grid"><div><h2>Send an inquiry</h2><p>For fitment questions, include the speaker model, vehicle location and the dimensions you have. For an existing order, include your order reference.</p><p>You can also email <a href="mailto:info@hallintegratedsystems.com">info@hallintegratedsystems.com</a>.</p></div>' + (PARTS / "contact-form.html").read_text(encoding="utf-8") + '</section>'
+        return hero("Contact &amp; support.", "Get help with @STUDIO_NAME, ask a component fitment question or discuss a professional installation.") + '<section class="wrap contact-grid"><div><h2>Send an inquiry</h2><p>For fitment questions, include the speaker model, vehicle location and the dimensions you have. For an existing order, include your order reference.</p><p>You can also email <a href="mailto:info@hallintegratedsystems.com">info@hallintegratedsystems.com</a>.</p></div>' + (PARTS / "contact-form.html").read_text(encoding="utf-8") + '</section>'
     if route == "privacy.html":
         return hero("Privacy &amp; seller information.", "Hall Integrated Systems, LLC operates this website and handles product and support inquiries.") + section("Website information", rows([
             ("Contact &amp; support", "The contact form collects your name, email address, subject and message. The Azure-hosted contact service and Microsoft 365 mail services deliver your message to HIS to answer your inquiry. Hall Integrated Systems does not sell personal information."),

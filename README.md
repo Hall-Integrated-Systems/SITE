@@ -2,7 +2,11 @@
 
 Static automotive product discovery, measurement guidance and customer support for hallintegratedsystems.com. The reviewed source is Hall-Integrated-Systems/SITE. The modernization baseline is `de5737f58b4403da71af10b659987df66836de80`.
 
-## Local review
+## Branded release candidate
+
+The two private review configurations build UNRULED as the primary identity. Both use the original Datum artwork, local Instrument Sans and IBM Plex Mono, the tagline, and a branded 1200 × 630 sharing card. The prelaunch homepage sends customers to Studio and distinguishes live design tools from physical product availability. The launch presentation uses a separate copy setting. The public packaging entry retains its existing HIS default pending publication authorization.
+
+## Default static package
 
 Open the checked-in HTML or serve a clean, generated directory. The renderer uses the Python standard library. Pages, typography and product media work without a frontend framework or external asset host.
 
@@ -34,7 +38,7 @@ The homepage, product catalog, six original supporting/detail routes and the pro
 
 The default static build presents HIS and prelaunch copy. Customers can enter the public Studio at its root or open the spacer configurator at `/spacer-ring/#design`. The plate tool uses `/spacer-ring/#plate`. Studio owns all projects, exports, estimates, prices, checkout, receipts and order management. The corporate site holds no pricing model or customer cart.
 
-Private reviews use the same renderer. Supply an external brand JSON with `name`, `tagline`, `wordmark` and `symbol` (absolute paths to the original SVGs). Use `--brand-file` for identity and `--launch-preview` for launch copy. Each can be selected independently. Use `--studio-url` and `--lab-url` to pair a loopback review with a local Studio. Write preview variants outside the repository. Preview pages carry noindex and exclude analytics. Serve each preview from its own loopback directory.
+Private reviews use the same renderer. Supply an external brand JSON with `name`, `tagline`, `wordmark` and `symbol` (absolute paths to the original SVGs), plus `social_image` for branded sharing and `studio_image` for the matching configurator capture. Use `--brand-file` for identity and `--launch-preview` for launch copy. Each can be selected independently. Use `--studio-url` and `--lab-url` to pair a loopback review with a local Studio. Write preview variants outside the repository. Preview pages carry noindex and exclude analytics. Serve each preview from its own loopback directory.
 
 After separate authorization, a release can be staged in a fresh external directory with `--release`. The approved commercial Studio HTTPS origin is supplied through `--approved-shop-origin`; product calls to action then use the same `/spacer-ring/#design` path as the approved Studio entry. A brand file is independently optional. These options only render static files. The commerce service enforces availability and payment controls.
 
@@ -44,4 +48,4 @@ The existing Azure Static Web Apps workflow runs on pushes to main and on pull r
 
 ## Asset provenance
 
-The graphite ring is a digital render of the actual 17 mm reference mesh. Outside diameter is 166.116 mm, opening is 142.24 mm, and design height is 17.00 mm. The blue rings are photographed October 11 development samples. The founder and electronics mounting images derive from existing corporate assets. The Studio illustration is a crop of the working configurator. The measurement drawing uses the reference ring proportions and distinguishes axial thickness from both diameters.
+The graphite ring is a digital render of the actual 17 mm reference mesh. Outside diameter is 166.116 mm, opening is 142.24 mm, and design height is 17.00 mm. The blue rings are photographed October 11 development samples. The printed cable-comb photograph is a web derivative of the owner-supplied CABLE_COMB_HIS-CA-001A@0.5x.PNG. It accompanies the current development record and is distinct from the four-channel REV-A archive. The mounting plate image comes from the actual digital plate designer. The founder and electronics mounting images derive from existing corporate assets. The Studio illustration is a crop of the working configurator. The measurement drawing uses the reference ring proportions and distinguishes axial thickness from both diameters.

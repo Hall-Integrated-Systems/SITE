@@ -38,7 +38,7 @@ test("identity and availability can be reviewed independently of Studio activati
     const mark = join(dir, "fixture.svg");
     const config = join(dir, "brand.json");
     writeFileSync(mark, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"/>');
-    writeFileSync(config, JSON.stringify({ name: "Test identity", tagline: "Sample tagline", wordmark: mark, symbol: mark }));
+    writeFileSync(config, JSON.stringify({ name: "Test identity", tagline: "Sample tagline", wordmark: mark, symbol: mark, social_image: mark }));
     for (const launch of [false, true]) {
       for (const branded of [false, true]) {
         const out = join(dir, String(launch) + "-" + String(branded));
@@ -48,7 +48,12 @@ test("identity and availability can be reviewed independently of Studio activati
         const result = render(...args);
         assert.equal(result.status, 0, result.stderr);
         const home = readFileSync(join(out, "index.html"), "utf8");
-        assert.equal(home.includes("Configure &amp; price a ring"), launch);
+        const ring = readFileSync(join(out, "products/speaker-spacer-rings.html"), "utf8");
+        assert.equal(ring.includes("Configure &amp; price a ring"), launch);
+        assert.equal(home.includes("Supported configurations available"), launch);
+        assert.equal(home.includes("brand-social.png"), branded);
+        assert.equal(home.includes("Sample tagline"), branded);
+        assert.ok(home.includes("Your audio."));
         assert.equal(home.includes("Ordering is not open yet"), !launch);
         assert.equal(home.includes("Test identity"), branded);
         assert.equal(home.includes("noindex,nofollow"), launch || branded);
@@ -61,7 +66,7 @@ test("identity and availability can be reviewed independently of Studio activati
     const release = join(dir, "approved-origin-fixture");
     const staged = render("--out", release, "--release", "--approved-shop-origin", "https://example.invalid");
     assert.equal(staged.status, 0, staged.stderr);
-    assert.match(readFileSync(join(release, "index.html"), "utf8"), /https:\/\/example\.invalid\/spacer-ring\/#design/);
+    assert.match(readFileSync(join(release, "products/speaker-spacer-rings.html"), "utf8"), /https:\/\/example\.invalid\/spacer-ring\/#design/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

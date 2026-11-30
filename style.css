@@ -185,3 +185,29 @@ details{border-top:1px solid var(--line);padding:16px 0}details:first-of-type{ma
 .drawing-values dt{color:var(--muted)}
 .drawing-values dd{font-size:16px}
 @media(max-width:420px){.plate-head,.plate figcaption{font-size:11px}.plate figcaption b{font-size:14px}}
+
+.brand-lockup{display:grid;align-content:center;justify-items:start;gap:2px}
+.brand-lockup .wordmark{width:166px}
+.tagline{font:500 13px/1.2 var(--sans);letter-spacing:.012em;color:var(--ink)}
+.site-header{border-top:3px solid var(--cobalt)}
+.studio-button{background:var(--cobalt)}
+.studio-button:hover{background:#1636b0}
+.studio-short{display:none}
+.family-cards .family-state,.family-state{color:#344a71;font:500 12px/1.4 var(--mono);margin:14px 0 8px}
+.family-cards h3{margin:0 0 10px}
+.family-cards>.text-link,.family-cards+.text-link{margin-top:28px}
+.family-cards .path-art{aspect-ratio:1.8}
+.family-cards .path-art img[src$="mounting-plate.webp"]{object-fit:contain;background:#ebf1ff}
+.family-cards .path-art img[src$="printed-cable-comb.webp"]{object-position:50% 65%}
+.catalog-rows .family-state{display:inline-block;margin:0 0 5px}
+.comb-record .photo{max-width:567px;margin:20px 0 12px}
+.photo img[src$="printed-cable-comb.webp"]{height:auto;max-height:none;object-fit:contain}
+@media(max-width:1050px){.studio-button{gap:.7em}.navbar{gap:14px}}
+@media(max-width:420px){
+  .brand-lockup .wordmark{width:124px}
+  .tagline{font-size:11px}
+  .studio-full{display:none}
+  .studio-short{display:inline}
+}
+
+.preview-note{padding:6px 14px;background:var(--graphite);color:white;text-align:center;font:500 12px/1.45 var(--mono)}

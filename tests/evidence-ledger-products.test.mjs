@@ -7,7 +7,7 @@ test("family discovery preserves established fragment destinations and developme
   for (const fragment of ["speaker-fitment", "mounting-routing"]) {
     assert.ok(catalog.includes('id="' + fragment + '"'));
   }
-  for (const family of ["Angled speaker adapters", "Mounting plates", "Brackets", "Cable management"]) {
+  for (const family of ["Angled speaker adapters", "Mounting plates", "Amplifier brackets", "Cable management"]) {
     assert.ok(catalog.includes(family));
   }
   assert.match(catalog, /href="products\/his-ca-001a-cable-comb.html"/);
