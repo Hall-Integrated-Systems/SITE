@@ -34,7 +34,9 @@ jobs:
            result-encoding: string
       - name: Render approved UNRULED public prelaunch files
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: python3 site/build.py --out public-site --release --brand-file site/brand/unruled/brand.json
+        run: |
+          python3 site/build.py --out "$RUNNER_TEMP/unruled-public-site" --release --brand-file site/brand/unruled/brand.json
+          mv "$RUNNER_TEMP/unruled-public-site" "$GITHUB_WORKSPACE/public-site"
       - name: Render default HIS files for pull request previews
         if: github.event_name == 'pull_request'
         run: python3 site/build.py --out public-site
