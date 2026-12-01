@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1208" height="324" viewBox="10 7 1208 324" role="img" aria-labelledby="logo-title logo-desc">
+<title id="logo-title">UNRULED wordmark</title><desc id="logo-desc">Editable vector paths reconstructed from the approved UNRULED concept. The geometric U serves as the initial letter. Transparent background.</desc>
+<g id="u-emblem"><path id="u-main" fill="#FFFFFF" d="M25 44 L90 92 V210 C90 239 112 257 145 257 C177 257 200 238 200 207 V170 L262 126 V205 C262 231 256 252 242 265 L207 296 C191 309 175 316 146 316 C118 316 96 310 82 297 L43 262 C30 250 25 230 25 207 Z"/><path id="u-accent" fill="#244DE0" d="M184 87 L278 22 V87 L184 151 Z"/></g>
+<g id="wordmark" fill="#FFFFFF" fill-rule="evenodd">
+<path id="letter-N" d="M314 115 H338 L416 190 V115 H443 V230 H417 L340 159 V230 H314 Z"/>
+<path id="letter-R" d="M473 115 H558 C586 115 601 129 601 151 C601 174 584 188 557 190 L600 230 H565 L500 169 H554 C567 169 575 163 575 151 C575 143 567 139 554 139 H473 Z"/>
+<path id="letter-U" d="M634 115 H661 V189 C661 202 666 208 680 208 H710 C724 208 730 202 730 189 V115 H757 V191 C757 218 740 231 713 231 H679 C650 231 634 218 634 191 Z"/>
+<path id="letter-L" d="M787 115 H815 V206 H891 V230 H787 Z"/>
+<path id="letter-E" d="M920 115 H1039 V139 H947 V161 H1025 V184 H947 V206 H1039 V230 H920 Z"/>
+<path id="letter-D" d="M1074 115 H1147 C1183 115 1203 134 1203 172 C1203 210 1183 230 1147 230 H1074 Z M1101 139 V206 H1145 C1167 206 1176 195 1176 172 C1176 150 1167 139 1145 139 Z"/>
+</g>
+</svg>

@@ -38,8 +38,8 @@ def availability(launch):
     return f'<p class="availability"><i aria-hidden="true"></i>{msg}</p>'
 
 
-def hero(title, lead, visual="", extras="", crumb=""):
-    return f'<section class="hero {"split" if visual else "compact"}"><div class="wrap hero-grid"><div class="hero-copy">{crumb}<h1>{title}</h1><p class="lead">{lead}</p>{extras}</div>{visual}</div></section>'
+def hero(title, lead, visual="", extras="", crumb="", brand_intro=""):
+    return f'<section class="hero {"split" if visual else "compact"}"><div class="wrap hero-grid"><div class="hero-copy">{crumb}{brand_intro}<h1>{title}</h1><p class="lead">{lead}</p>{extras}</div>{visual}</div></section>'
 
 
 def crumb(parent="Products", url="products.html"):
@@ -120,13 +120,14 @@ def product_cards(launch):
     return '<div class="paths family-cards">' + "".join(items) + '</div>'
 
 
-def home(launch):
+def home(launch, brand_intro=""):
     lead = ("Design custom automotive audio components around your installation. "
             "Choose the dimensions and supported features, then see your design in 3D.")
     pricing = ("See calculated pricing as you configure commercially supported hardware." if launch else
                "At launch, commercially supported configurations will show a calculated price as you design. Ordering is not open yet.")
     intro = hero("Your audio.<br><em>Your dimensions.</em><br>No compromises.", lead, plate(),
-                 open_studio() + link("Explore components", "@/products.html") + f'<p class="availability">{pricing}</p>')
+                 open_studio() + link("Explore components", "@/products.html") + f'<p class="availability">{pricing}</p>',
+                 brand_intro=brand_intro)
     families = section("Choose your component.", product_cards(launch) + link("Browse all product families", "@/products.html"),
                        "Start with a speaker spacer ring, explore a mounting plate layout or follow a component in development.")
     return intro + families + spotlight("Take the measurements to Studio.",
@@ -231,8 +232,8 @@ def orders(launch):
     ])) + spotlight("Need help with an order?", "Use the support form and include your order reference if available.", "@/contact.html", "Get order support")
 
 
-def render_body(route, launch, stock_feed=False):
-    if route == "index.html": return home(launch)
+def render_body(route, launch, stock_feed=False, brand_intro=""):
+    if route == "index.html": return home(launch, brand_intro)
     if route == "products.html": return products(launch, stock_feed)
     if route == RING: return product(launch)
     if route == "studio.html": return studio(launch)

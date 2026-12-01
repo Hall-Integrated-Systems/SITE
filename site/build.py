@@ -18,6 +18,34 @@ FOOTER = [("Explore", [("Products", "products.html"), ("@STUDIO_NAME", "studio.h
                        ("Contact & support", "contact.html")]),
           ("Customer care", [("Shipping & returns", "orders.html"), ("Privacy", "privacy.html"), ("Sitemap", "sitemap.html")])]
 
+BRAND_FILES = {
+    "wordmark": "brand-wordmark.svg", "symbol": "brand-symbol.svg", "social_image": "brand-social.png",
+    "wordmark_dark": "brand-wordmark-dark.svg", "symbol_dark": "brand-symbol-dark.svg",
+    "hero_logo": "brand-hero.svg", "footer_logo": "brand-footer.svg", "apple_icon": "brand-icon.png",
+    "stylesheet": "brand-identity.css",
+}
+
+
+def load_brand(config_path):
+    config = json.loads(config_path.read_text(encoding="utf-8-sig"))
+    for key in (*BRAND_FILES, "studio_image"):
+        if config.get(key):
+            config[key] = config_path.resolve().parent / config[key]
+    if config.get("stylesheet"):
+        missing = BRAND_FILES.keys() - config.keys()
+        if missing:
+            raise ValueError("Incomplete final identity assets: " + ", ".join(sorted(missing)))
+    return config
+
+
+def navigation_mark(href, name):
+    return f"""<picture class="approved-header-logo">
+<source media="(max-width: 365px) and (prefers-color-scheme: dark)" srcset="{href('assets/brand-symbol-dark.svg')}">
+<source media="(max-width: 365px)" srcset="{href('assets/brand-symbol.svg')}">
+<source media="(prefers-color-scheme: dark)" srcset="{href('assets/brand-wordmark-dark.svg')}">
+<img src="{href('assets/brand-wordmark.svg')}" width="1208" height="324" alt="{name}">
+</picture>"""
+
 
 def build(out, brand, launch, studio, lab, release=False, stock_feed=False):
     variant = bool(brand or launch or studio != STUDIO or lab != LAB)
@@ -28,7 +56,7 @@ def build(out, brand, launch, studio, lab, release=False, stock_feed=False):
         raise ValueError("Preview variants require a separate directory outside the repository.")
     if release and (out == ROOT or (out.exists() and any(out.iterdir()))):
         raise ValueError("Stage a release into a separate empty directory.")
-    if not brand and any((out / "assets" / name).exists() for name in ["brand-wordmark.svg", "brand-symbol.svg", "brand-social.png"]):
+    if not brand and any((out / "assets" / name).exists() for name in BRAND_FILES.values()):
         raise ValueError("Use a fresh output directory for the HIS artifact.")
     if not stock_feed and (out / "stock-catalog.js").exists():
         raise ValueError("Use a fresh output directory when staging a site without the stock feed.")
@@ -50,11 +78,15 @@ def build(out, brand, launch, studio, lab, release=False, stock_feed=False):
     if brand:
         if brand.get("social_image"):
             social_asset = "assets/brand-social.png"
-            copy2(brand["social_image"], out / social_asset)
         if brand.get("studio_image"):
             copy2(brand["studio_image"], out / "assets/field/studio-workspace.webp")
-        copy2(brand["wordmark"], out / "assets/brand-wordmark.svg")
-        copy2(brand["symbol"], out / "assets/brand-symbol.svg")
+        for key, name in BRAND_FILES.items():
+            if brand.get(key):
+                copy2(brand[key], out / "assets" / name)
+    approved_identity = bool(brand and brand.get("stylesheet"))
+    brand_label = escape(brand_name + ". " + brand["tagline"]) if brand else ""
+    brand_intro = (f'<div class="approved-hero-mark"><img src="@/assets/brand-hero.svg" width="1208" height="324" alt="{brand_label}"></div>'
+                   if approved_identity else "")
     public_pages = [p for p in PAGES if p != "404.html"]
     for route, (title, description) in PAGES.items():
         prefix = "../" if "/" in route else ""
@@ -65,7 +97,7 @@ def build(out, brand, launch, studio, lab, release=False, stock_feed=False):
         def nav(label, path):
             current = ' aria-current="page"' if path == route else ''
             return f'<a href="{href(path)}"{current}>{escape(identity(label))}</a>'
-        body = identity(render_body(route, launch, stock_feed)).replace("@/", prefix).replace("@LAB", escape(lab, quote=True)).replace("@STUDIO", escape(studio, quote=True)).replace("@PLATE", escape(studio.rstrip("/") + "/spacer-ring/#plate", quote=True))
+        body = identity(render_body(route, launch, stock_feed, brand_intro)).replace("@/", prefix).replace("@LAB", escape(lab, quote=True)).replace("@STUDIO", escape(studio, quote=True)).replace("@PLATE", escape(studio.rstrip("/") + "/spacer-ring/#plate", quote=True))
         catalog_script = '<script type="module" src="stock-catalog.js"></script>' if stock_feed and route == "products.html" else ''
         canonical = DOMAIN + ("" if route == "index.html" else route)
         foot = "".join('<div><strong>' + label + '</strong>' + "".join(nav(*item) for item in links) + '</div>' for label, links in FOOTER)
@@ -74,6 +106,12 @@ def build(out, brand, launch, studio, lab, release=False, stock_feed=False):
         description = identity(description)
         tagline = '<span class="tagline">' + escape(brand["tagline"]) + '</span>' if brand else ''
         brand_lockup = '<span class="brand-lockup">' + brand_html + tagline + '</span>' if brand else brand_html
+        header_mark = navigation_mark(href, escape(brand_name)) if approved_identity else brand_lockup
+        footer_mark = (f'<img class="approved-footer-logo" src="{href("assets/brand-footer.svg")}" width="1208" height="324" alt="{brand_label}">'
+                       if approved_identity else brand_lockup)
+        approved_head = (f'<link rel="stylesheet" href="{href("assets/brand-identity.css")}">\n'
+                         f'<link rel="apple-touch-icon" href="{href("assets/brand-icon.png")}">'
+                         if approved_identity else "")
         studio_label = escape(studio_name) if brand else "Open Studio"
         image_alt = (f"{brand_name}. Your audio. Your dimensions. No compromises. " + brand["tagline"] if brand and brand.get("social_image") else "Digital automotive speaker spacer reference")
         brand_home_label = escape(brand_name + (". " + brand["tagline"] if brand else "") + " Home")
@@ -98,16 +136,16 @@ const tag = document.createElement('script'); tag.async = true; tag.src = 'https
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#19202B">
 <link rel="icon" href="{href('assets/brand-symbol.svg' if brand else 'assets/his-mark.png')}">
 <link rel="preload" as="font" href="{href('assets/fonts/instrument-sans.woff2')}" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{href('style.css')}">{analytics}</head><body>
+<link rel="stylesheet" href="{href('style.css')}">{approved_head}{analytics}</head><body>
 <a class="skip" href="#main">Skip to content</a>
 {preview_notice}<header class="site-header"><nav class="navbar wrap" aria-label="Main navigation">
-<a class="brand" href="{href('index.html')}" aria-label="{brand_home_label}">{brand_lockup}</a>
+<a class="brand" href="{href('index.html')}" aria-label="{brand_home_label}">{header_mark}</a>
 <button class="nav-toggle" aria-controls="primary-navigation" aria-expanded="false" type="button">Menu</button>
 <ul class="nav-links" id="primary-navigation">{menu}</ul>
 <a class="studio-button" href="{escape(studio)}" aria-label="Open {escape(studio_name)}"><span class="studio-full">{studio_label}</span><span class="studio-short" aria-hidden="true">Studio</span> <span aria-hidden="true">↗</span></a>
 </nav></header>
 <main id="main" tabindex="-1">{body}</main>
-<footer class="site-footer"><div class="wrap footer-grid"><div><a class="brand" href="{href('index.html')}">{brand_lockup}</a><p>Automotive audio hardware engineered, manufactured and sold by Hall Integrated Systems, LLC.</p></div>{foot}</div>
+<footer class="site-footer"><div class="wrap footer-grid"><div><a class="brand" href="{href('index.html')}">{footer_mark}</a><p>Automotive audio hardware engineered, manufactured and sold by Hall Integrated Systems, LLC.</p></div>{foot}</div>
 <div class="wrap copyright">© 2026 Hall Integrated Systems, LLC.</div></footer>
 <script src="{href('script.js')}" defer></script>{catalog_script}</body></html>
 """
@@ -140,4 +178,4 @@ if __name__ == "__main__":
         args.lab_url = f"https://{origin.netloc}/spacer-ring/#design"
     if args.include_stock_feed and not (args.release and args.approved_shop_origin):
         cli.error("The stock feed requires --release and --approved-shop-origin.")
-    build(args.out.resolve(), json.loads(args.brand_file.read_text(encoding="utf-8-sig")) if args.brand_file else None, args.launch_preview or bool(args.approved_shop_origin), args.studio_url, args.lab_url, args.release, args.include_stock_feed)
+    build(args.out.resolve(), load_brand(args.brand_file) if args.brand_file else None, args.launch_preview or bool(args.approved_shop_origin), args.studio_url, args.lab_url, args.release, args.include_stock_feed)

@@ -1,0 +1,13 @@
+{
+  "name": "UNRULED",
+  "tagline": "Never by Default.",
+  "wordmark": "UNRULED-wordmark-light.svg",
+  "wordmark_dark": "UNRULED-wordmark-dark.svg",
+  "symbol": "UNRULED-mark-light.svg",
+  "symbol_dark": "UNRULED-mark-dark.svg",
+  "hero_logo": "UNRULED-logo-chrome.svg",
+  "footer_logo": "UNRULED-logo-dark.svg",
+  "apple_icon": "unruled-icon-512.png",
+  "social_image": "unruled-share-1200x630.png",
+  "stylesheet": "identity.css"
+}
