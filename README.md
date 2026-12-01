@@ -46,7 +46,7 @@ After separate authorization, a release can be staged in a fresh external direct
 
 ## Deployment
 
-The existing Azure Static Web Apps workflow runs on pushes to main and on pull requests targeting main. This branch prepares a packaging change so Azure receives generated HIS prelaunch pages and public assets. It excludes the repository, authoring sources, tests, private brand inputs, and the separately hosted contact API. The PR cleanup job is retained. Review release content and activation decisions before publishing any branch or opening a deployment-triggering PR.
+The existing Azure Static Web Apps workflow publishes the approved UNRULED prelaunch on pushes to main. Pull requests targeting main still generate a default HIS preview. Both packages include only generated pages and public assets. The separately hosted contact API, source and tests stay outside the deployment. The PR cleanup job is retained. [UNRULED brand standards](site/brand/unruled/BRAND-STANDARDS.md)
 
 ## Asset provenance
 

@@ -1,3 +1,40 @@
+@font-face {
+  font-family: "Manrope";
+  src: url("manrope.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  --unruled-display-family: "Manrope", var(--sans);
+  --unruled-display-weight: 460;
+  --unruled-display-tracking: -.034em;
+}
+
+main :is(h1, h2) {
+  font-family: var(--unruled-display-family);
+  font-weight: var(--unruled-display-weight);
+  letter-spacing: var(--unruled-display-tracking);
+}
+
+/* Keep the three approved headline lines on their existing grid. */
+.approved-hero-mark + h1 {
+  font-size: clamp(2.62rem, 4.8vw, 4.8rem);
+  line-height: clamp(3.12rem, 5.46vw, 5.304rem);
+}
+
+@media (701px <= width <= 960px) {
+  .approved-hero-mark + h1 { font-size: clamp(2.25rem, 4.63vw, 2.9rem); }
+}
+
+@media (max-width: 420px) {
+  .approved-hero-mark + h1 {
+    font-size: clamp(1.78rem, 9.5vw, 2.48rem);
+    line-height: clamp(2.392rem, 11.232vw, 2.787rem);
+  }
+}
+
 .approved-header-logo {
   display: block;
   inline-size: clamp(132px, 16vw, 177px);

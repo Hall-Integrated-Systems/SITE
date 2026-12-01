@@ -24,13 +24,16 @@ BRAND_FILES = {
     "hero_logo": "brand-hero.svg", "footer_logo": "brand-footer.svg", "apple_icon": "brand-icon.png",
     "stylesheet": "brand-identity.css",
 }
+BRAND_TYPE_FILES = {"display_font": "manrope.woff2", "display_font_license": "Manrope-OFL.txt"}
 
 
 def load_brand(config_path):
     config = json.loads(config_path.read_text(encoding="utf-8-sig"))
-    for key in (*BRAND_FILES, "studio_image"):
+    for key in (*BRAND_FILES, *BRAND_TYPE_FILES, "studio_image"):
         if config.get(key):
             config[key] = config_path.resolve().parent / config[key]
+    if any(config.get(key) for key in BRAND_TYPE_FILES) and not all(config.get(key) for key in BRAND_TYPE_FILES):
+        raise ValueError("Supply both the brand display font and its license.")
     if config.get("stylesheet"):
         missing = BRAND_FILES.keys() - config.keys()
         if missing:
@@ -56,7 +59,7 @@ def build(out, brand, launch, studio, lab, release=False, stock_feed=False):
         raise ValueError("Preview variants require a separate directory outside the repository.")
     if release and (out == ROOT or (out.exists() and any(out.iterdir()))):
         raise ValueError("Stage a release into a separate empty directory.")
-    if not brand and any((out / "assets" / name).exists() for name in BRAND_FILES.values()):
+    if not brand and any((out / "assets" / name).exists() for name in (*BRAND_FILES.values(), *BRAND_TYPE_FILES.values())):
         raise ValueError("Use a fresh output directory for the HIS artifact.")
     if not stock_feed and (out / "stock-catalog.js").exists():
         raise ValueError("Use a fresh output directory when staging a site without the stock feed.")
@@ -80,7 +83,7 @@ def build(out, brand, launch, studio, lab, release=False, stock_feed=False):
             social_asset = "assets/brand-social.png"
         if brand.get("studio_image"):
             copy2(brand["studio_image"], out / "assets/field/studio-workspace.webp")
-        for key, name in BRAND_FILES.items():
+        for key, name in (BRAND_FILES | BRAND_TYPE_FILES).items():
             if brand.get(key):
                 copy2(brand[key], out / "assets" / name)
     approved_identity = bool(brand and brand.get("stylesheet"))
@@ -112,6 +115,8 @@ def build(out, brand, launch, studio, lab, release=False, stock_feed=False):
         approved_head = (f'<link rel="stylesheet" href="{href("assets/brand-identity.css")}">\n'
                          f'<link rel="apple-touch-icon" href="{href("assets/brand-icon.png")}">'
                          if approved_identity else "")
+        display_preload = (f'<link rel="preload" as="font" href="{href("assets/manrope.woff2")}" type="font/woff2" crossorigin>\n'
+                           if route == "index.html" and brand and brand.get("display_font") else "")
         studio_label = escape(studio_name) if brand else "Open Studio"
         image_alt = (f"{brand_name}. Your audio. Your dimensions. No compromises. " + brand["tagline"] if brand and brand.get("social_image") else "Digital automotive speaker spacer reference")
         brand_home_label = escape(brand_name + (". " + brand["tagline"] if brand else "") + " Home")
@@ -136,7 +141,7 @@ const tag = document.createElement('script'); tag.async = true; tag.src = 'https
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#19202B">
 <link rel="icon" href="{href('assets/brand-symbol.svg' if brand else 'assets/his-mark.png')}">
 <link rel="preload" as="font" href="{href('assets/fonts/instrument-sans.woff2')}" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{href('style.css')}">{approved_head}{analytics}</head><body>
+{display_preload}<link rel="stylesheet" href="{href('style.css')}">{approved_head}{analytics}</head><body>
 <a class="skip" href="#main">Skip to content</a>
 {preview_notice}<header class="site-header"><nav class="navbar wrap" aria-label="Main navigation">
 <a class="brand" href="{href('index.html')}" aria-label="{brand_home_label}">{header_mark}</a>

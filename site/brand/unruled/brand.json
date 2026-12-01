@@ -9,5 +9,7 @@
   "footer_logo": "UNRULED-logo-dark.svg",
   "apple_icon": "unruled-icon-512.png",
   "social_image": "unruled-share-1200x630.png",
-  "stylesheet": "identity.css"
+  "stylesheet": "identity.css",
+  "display_font": "fonts/manrope.woff2",
+  "display_font_license": "fonts/Manrope-OFL.txt"
 }
