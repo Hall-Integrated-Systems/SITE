@@ -25,6 +25,7 @@ BRAND_FILES = {
     "stylesheet": "brand-identity.css",
 }
 BRAND_TYPE_FILES = {"display_font": "manrope.woff2", "display_font_license": "Manrope-OFL.txt"}
+PUBLISHED_BRAND_ASSETS = (*BRAND_FILES.values(), *BRAND_TYPE_FILES.values())
 
 
 def load_brand(config_path):
@@ -59,7 +60,7 @@ def build(out, brand, launch, studio, lab, release=False, stock_feed=False):
         raise ValueError("Preview variants require a separate directory outside the repository.")
     if release and (out == ROOT or (out.exists() and any(out.iterdir()))):
         raise ValueError("Stage a release into a separate empty directory.")
-    if not brand and any((out / "assets" / name).exists() for name in (*BRAND_FILES.values(), *BRAND_TYPE_FILES.values())):
+    if not brand and any((out / "assets" / name).exists() for name in PUBLISHED_BRAND_ASSETS):
         raise ValueError("Use a fresh output directory for the HIS artifact.")
     if not stock_feed and (out / "stock-catalog.js").exists():
         raise ValueError("Use a fresh output directory when staging a site without the stock feed.")
@@ -67,7 +68,9 @@ def build(out, brand, launch, studio, lab, release=False, stock_feed=False):
     if stock_feed:
         copy2(ROOT / "site" / "stock-catalog.js", out / "stock-catalog.js")
     if out != ROOT:
-        copytree(ROOT / "assets", out / "assets", dirs_exist_ok=True, ignore=ignore_patterns("*.md"))
+        # The Pages publication tree includes generated brand assets. Export only the selected identity.
+        copytree(ROOT / "assets", out / "assets", dirs_exist_ok=True,
+                 ignore=ignore_patterns("*.md", *PUBLISHED_BRAND_ASSETS))
         for name in ["style.css", "script.js", "CNAME", "studio-contact-bridge.html", "studio-contact-bridge.js", "staticwebapp.config.json"]:
             copy2(ROOT / name, out / name)
     (out / "products").mkdir(exist_ok=True)

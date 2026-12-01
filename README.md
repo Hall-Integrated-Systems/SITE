@@ -46,7 +46,7 @@ After separate authorization, a release can be staged in a fresh external direct
 
 ## Deployment
 
-The existing Azure Static Web Apps workflow publishes the approved UNRULED prelaunch on pushes to main. Pull requests targeting main still generate a default HIS preview. Both packages include only generated pages and public assets. The separately hosted contact API, source and tests stay outside the deployment. The PR cleanup job is retained. [UNRULED brand standards](site/brand/unruled/BRAND-STANDARDS.md)
+GitHub Pages serves `hallintegratedsystems.com` from the root of `main`. Render the approved UNRULED prelaunch in a clean directory outside the checkout and commit the generated pages and brand assets to that root for publication. The existing Azure Static Web Apps workflow builds the same prelaunch on main and keeps pull request previews in HIS. The contact API is hosted separately. [UNRULED brand standards](site/brand/unruled/BRAND-STANDARDS.md)
 
 ## Asset provenance
 

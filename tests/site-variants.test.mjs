@@ -15,7 +15,7 @@ function render(...args) {
 test("publishable package matches the reviewed pages and excludes authoring inputs", () => {
   const dir = mkdtempSync(join(tmpdir(), "his-public-artifact-"));
   try {
-    const run = render("--out", dir);
+    const run = render("--out", dir, "--release", "--brand-file", "site/brand/unruled/brand.json");
     assert.equal(run.status, 0, run.stderr);
     for (const route of routes) {
       const html = readFileSync(join(dir, route), "utf8");
@@ -23,9 +23,12 @@ test("publishable package matches the reviewed pages and excludes authoring inpu
       assert.doesNotMatch(html, /\u00c2\u00a9|\u00e2\u2020/);
       assert.doesNotMatch(html, /127\.0\.0\.1|Configure &amp; price a ring/);
     }
-    for (const excluded of ["site", "api", ".git", "tests", "docs", "assets/brand-wordmark.svg"]) {
+    for (const excluded of ["site", "api", ".git", "tests", "docs", "stock-catalog.js"]) {
       assert.equal(existsSync(join(dir, excluded)), false, excluded);
     }
+    assert.ok(existsSync(join(dir, "assets/manrope.woff2")));
+    assert.ok(existsSync(join(dir, "assets/Manrope-OFL.txt")));
+    assert.ok(existsSync(join(dir, "assets/brand-wordmark.svg")));
     assert.ok(readdirSync(dir).includes("studio-contact-bridge.html"));
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -63,6 +66,7 @@ test("identity and availability can be reviewed independently of Studio activati
         assert.equal(home.includes("Test identity"), branded);
         assert.equal(home.includes("noindex,nofollow"), launch || branded);
         assert.equal(existsSync(join(out, "assets/brand-symbol.svg")), branded);
+        assert.equal(existsSync(join(out, "assets/manrope.woff2")), false);
         assert.doesNotMatch(home, /checkout\.stripe|\/api\/checkout|application\/ld\+json[^<]*Offer/);
       }
     }

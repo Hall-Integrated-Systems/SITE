@@ -232,7 +232,7 @@ test("all existing HTML routes preserve the public Clarity ID", () => {
 });
 
 test("every public route exposes self-consistent canonical and Open Graph metadata", () => {
-  const socialImage = "https://hallintegratedsystems.com/assets/field/social.jpg";
+  const socialImage = "https://hallintegratedsystems.com/assets/brand-social.png";
 
   for (const route of routes) {
     const html = readText(route);
@@ -245,6 +245,8 @@ test("every public route exposes self-consistent canonical and Open Graph metada
     assert.equal(metaContent(html, "property", "og:type"), "website", `${route} has the wrong Open Graph type`);
     assert.equal(metaContent(html, "property", "og:url"), routeUrl, `${route} has the wrong Open Graph URL`);
     assert.equal(metaContent(html, "property", "og:image"), socialImage, `${route} has the wrong Open Graph image`);
+    assert.equal(metaContent(html, "property", "og:site_name"), "UNRULED");
+    assert.equal(metaContent(html, "name", "twitter:image"), socialImage);
   }
 });
 

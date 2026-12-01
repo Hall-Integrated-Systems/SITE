@@ -1,0 +1,122 @@
+@font-face {
+  font-family: "Manrope";
+  src: url("manrope.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  --unruled-display-family: "Manrope", var(--sans);
+  --unruled-display-weight: 460;
+  --unruled-display-tracking: -.034em;
+}
+
+main :is(h1, h2) {
+  font-family: var(--unruled-display-family);
+  font-weight: var(--unruled-display-weight);
+  letter-spacing: var(--unruled-display-tracking);
+}
+
+/* Keep the three approved headline lines on their existing grid. */
+.approved-hero-mark + h1 {
+  font-size: clamp(2.62rem, 4.8vw, 4.8rem);
+  line-height: clamp(3.12rem, 5.46vw, 5.304rem);
+}
+
+@media (701px <= width <= 960px) {
+  .approved-hero-mark + h1 { font-size: clamp(2.25rem, 4.63vw, 2.9rem); }
+}
+
+@media (max-width: 420px) {
+  .approved-hero-mark + h1 {
+    font-size: clamp(1.78rem, 9.5vw, 2.48rem);
+    line-height: clamp(2.392rem, 11.232vw, 2.787rem);
+  }
+}
+
+.approved-header-logo {
+  display: block;
+  inline-size: clamp(132px, 16vw, 177px);
+}
+
+.brand .approved-header-logo img {
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.approved-hero-mark {
+  inline-size: min(100%, 316px);
+  margin-block-end: clamp(19px, 3vw, 27px);
+  padding: 13px 17px;
+  border-radius: 4px;
+  background: var(--graphite);
+}
+
+.approved-hero-mark img {
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.site-footer {
+  color: var(--white);
+  background: var(--graphite);
+  border-color: #475366;
+}
+
+.site-footer .brand .approved-footer-logo {
+  inline-size: 190px;
+  block-size: auto;
+}
+
+.site-footer p,
+.site-footer .footer-grid > div > a:not(.brand),
+.site-footer .copyright {
+  color: #d0d9e8;
+}
+
+.site-footer .copyright {
+  border-color: #475366;
+}
+
+.site-footer :focus-visible {
+  outline-color: #b8c9ff;
+}
+
+@media (max-width: 365px) {
+  .approved-header-logo {
+    inline-size: 32px;
+  }
+
+  .brand .approved-header-logo img {
+    block-size: 37px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .site-header,
+  .site-header .nav-links {
+    color: var(--white);
+    background: var(--graphite);
+    border-color: #475366;
+  }
+
+  .site-header .nav-links a {
+    color: var(--white);
+  }
+
+  .site-header .nav-links a:hover,
+  .site-header .nav-links a[aria-current] {
+    color: #c4d0ff;
+  }
+
+  .site-header .nav-toggle {
+    color: var(--white);
+    background: var(--graphite);
+    border-color: #9ca9bc;
+  }
+
+  .site-header :focus-visible {
+    outline-color: #b8c9ff;
+  }
+}
