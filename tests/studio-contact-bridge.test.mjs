@@ -11,20 +11,22 @@ function setup(fetch) {
   vm.runInNewContext(script, { window, fetch, JSON });
   return { sent, handlers, parent };
 }
-test('bridge accepts only Studio parent and sends a single request including project details', async () => {
+for (const origin of ['https://studio.hallintegratedsystems.com', 'https://shop.hallintegratedsystems.com']) {
+test(`bridge accepts the Studio parent at ${origin} and sends one request`, async () => {
   const requests = [];
   const { sent, handlers, parent } = setup(async (url, options) => { requests.push({ url, options }); return { ok: true, json: async () => ({ ok: true }) }; });
   const data = { type: 'his-studio-contact-send', name: 'A', email: 'a@example.com', subject: 'Spacer ring inquiry', message: 'Outside diameter: 200 mm' };
   await handlers.message({ origin: 'https://example.com', source: parent, data });
-  await handlers.message({ origin: 'https://studio.hallintegratedsystems.com', source: {}, data });
+  await handlers.message({ origin, source: {}, data });
   assert.equal(requests.length, 0);
-  await handlers.message({ origin: 'https://studio.hallintegratedsystems.com', source: parent, data });
-  await handlers.message({ origin: 'https://studio.hallintegratedsystems.com', source: parent, data });
+  await handlers.message({ origin, source: parent, data });
+  await handlers.message({ origin, source: parent, data });
   assert.equal(requests.length, 1);
   assert.equal(JSON.parse(requests[0].options.body).message, data.message);
   assert.equal(sent.at(-1).data.ok, true);
-  assert.equal(sent.at(-1).origin, 'https://studio.hallintegratedsystems.com');
+  assert.equal(sent.at(-1).origin, origin);
 });
+}
 test('bridge reports an unsuccessful response instead of claiming success', async () => {
   const { sent, handlers, parent } = setup(async () => ({ ok: false, json: async () => ({ ok: false }) }));
   await handlers.message({ origin: 'https://studio.hallintegratedsystems.com', source: parent, data: { type: 'his-studio-contact-send' } });

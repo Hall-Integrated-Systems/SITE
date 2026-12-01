@@ -2,7 +2,7 @@
 from pathlib import Path
 
 PARTS = Path(__file__).parent / "partials"
-STUDIO = "https://studio.hallintegratedsystems.com/"
+STUDIO = "https://shop.hallintegratedsystems.com/"
 LAB = STUDIO + "spacer-ring/#design"
 RING = "products/speaker-spacer-rings.html"
 ARCHIVE = "products/his-ca-001a-cable-comb.html"

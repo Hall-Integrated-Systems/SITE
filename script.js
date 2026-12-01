@@ -75,7 +75,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var hostname = destination.hostname.toLowerCase();
     var isHallHostname = hostname === "hallintegratedsystems.com" || hostname.endsWith(".hallintegratedsystems.com");
 
-    if (hostname === "studio.hallintegratedsystems.com") {
+    if (hostname === "studio.hallintegratedsystems.com" || hostname === "shop.hallintegratedsystems.com") {
       trackClarityEvent("studio_launch_click");
       return;
     }
@@ -147,7 +147,9 @@ document.addEventListener("DOMContentLoaded", function () {
     window.addEventListener("message", function (event) {
       var data = event.data;
       if (receivedStudioDetails || event.source !== window.opener || !data) return;
-      var allowedOrigin = event.origin === "https://studio.hallintegratedsystems.com" || (isLocalSite && event.origin === "http://127.0.0.1:5186");
+      var allowedOrigin = event.origin === "https://studio.hallintegratedsystems.com" ||
+        event.origin === "https://shop.hallintegratedsystems.com" ||
+        (isLocalSite && event.origin === "http://127.0.0.1:5186");
       if (!allowedOrigin) return;
       if (data.type === "his-plate-contact-hello") {
         studioOrigin = event.origin;
