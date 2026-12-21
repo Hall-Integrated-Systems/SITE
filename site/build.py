@@ -183,7 +183,8 @@ if __name__ == "__main__":
         if (not args.release or origin.scheme != "https" or not origin.hostname or
                 origin.username or origin.password or origin.path not in ("", "/") or origin.query or origin.fragment):
             cli.error("Supply a permanent HTTPS origin with --release.")
-        args.lab_url = f"https://{origin.netloc}/spacer-ring/#design"
+        args.studio_url = f"https://{origin.netloc}/"
+        args.lab_url = args.studio_url + "spacer-ring/#design"
     if args.include_stock_feed and not (args.release and args.approved_shop_origin):
         cli.error("The stock feed requires --release and --approved-shop-origin.")
     build(args.out.resolve(), load_brand(args.brand_file) if args.brand_file else None, args.launch_preview or bool(args.approved_shop_origin), args.studio_url, args.lab_url, args.release, args.include_stock_feed)

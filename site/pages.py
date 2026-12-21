@@ -33,7 +33,7 @@ def actions(launch=False):
 
 
 def availability(launch):
-    msg = ("Studio calculates pricing for supported configurations. No minimum merchandise spend."
+    msg = ("Order one ring or more in supported sizes. Check your measurements before ordering."
            if launch else "Explore and save designs now. Ordering is not open yet.")
     return f'<p class="availability"><i aria-hidden="true"></i>{msg}</p>'
 
@@ -123,10 +123,13 @@ def product_cards(launch):
 def home(launch, brand_intro=""):
     lead = ("Design custom automotive audio components around your installation. "
             "Choose the dimensions and supported features, then see your design in 3D.")
-    pricing = ("See calculated pricing as you configure commercially supported hardware." if launch else
+    if launch:
+        lead = ("Build a speaker spacer ring to your measurements. Enter the outside diameter, "
+                "opening and thickness to see the ring in 3D and check the price.")
+    pricing = ("Order online in supported sizes, starting with one ring." if launch else
                "At launch, commercially supported configurations will show a calculated price as you design. Ordering is not open yet.")
     intro = hero("Your audio.<br><em>Your dimensions.</em><br>No compromises.", lead, plate(),
-                 open_studio() + link("Explore components", "@/products.html") + f'<p class="availability">{pricing}</p>',
+                 (actions(True) if launch else open_studio()) + link("Explore components", "@/products.html") + f'<p class="availability">{pricing}</p>',
                  brand_intro=brand_intro)
     families = section("Choose your component.", product_cards(launch) + link("Browse all product families", "@/products.html"),
                        "Start with a speaker spacer ring, explore a mounting plate layout or follow a component in development.")
@@ -167,7 +170,10 @@ def products(launch, stock_feed):
 
 
 def product(launch):
-    return hero("Custom speaker<br><em>spacer rings.</em>", "Move a speaker outward while keeping the basket opening and mounting footprint under your control. Specify all three dimensions independently.", plate(), actions(launch) + link("Measurement guide","@/measurement-guide.html") + availability(launch), crumb()) + section("Three dimensions define the ring.", dim_guide()) + f'<section class="soft"><div class="wrap feature">{photo("assets/field/prototype.webp","Two blue printed prototype rings sitting side by side","Development photograph · Early spacer-ring print samples")}<div><h2>The 17.00 mm reference</h2><p>The digital reference has a 166.116 mm outside diameter, a 142.24 mm opening and a 17.00 mm design height. Use it to see how a design is described. Physical dimensions and vehicle fit require their own checks.</p><p>The blue rings pictured here are earlier development samples. Material and production qualification are separate from the digital reference.</p>{link("View development records","@/design-fabrication.html")}</div></div></section>' + spotlight("Check both sides of the speaker.", "Work through rear clearance and grille clearance before settling on a spacer height.", "@/measurement-guide.html", "Measure the installation")
+    lead = ("Need more clearance behind your speaker? Choose the outside diameter, opening and thickness. "
+            "Check the space under your grille, then preview your ring and see the price in Studio."
+            if launch else "Move a speaker outward while keeping the basket opening and mounting footprint under your control. Specify all three dimensions independently.")
+    return hero("Custom speaker<br><em>spacer rings.</em>", lead, plate(), actions(launch) + link("Measurement guide","@/measurement-guide.html") + availability(launch), crumb()) + section("Three dimensions define the ring.", dim_guide()) + f'<section class="soft"><div class="wrap feature">{photo("assets/field/prototype.webp","Two blue printed prototype rings sitting side by side","Development photograph · Early spacer-ring print samples")}<div><h2>The 17.00 mm reference</h2><p>The digital reference has a 166.116 mm outside diameter, a 142.24 mm opening and a 17.00 mm design height. Use it to see how a design is described. Physical dimensions and vehicle fit require their own checks.</p><p>The blue rings pictured here are earlier development samples. Material and production qualification are separate from the digital reference.</p>{link("View development records","@/design-fabrication.html")}</div></div></section>' + spotlight("Check both sides of the speaker.", "Work through rear clearance and grille clearance before settling on a spacer height.", "@/measurement-guide.html", "Measure the installation")
 
 
 def guide():
@@ -188,9 +194,9 @@ def studio_workspace():
 def studio(launch):
     lead = ("Choose a component and enter the dimensions you measured in the vehicle. "
             "Rotate the ring in 3D or lay out the two mounting patterns of a speaker plate.")
-    pricing = ("See calculated pricing immediately for commercially supported configurations." if launch else
+    pricing = ("For supported rings, Studio shows your price and lets you order online. Check the shipping cost and order total before paying." if launch else
                "When ordering opens, Studio will calculate prices immediately for commercially supported configurations.")
-    return (hero("@STUDIO_NAME.", lead, studio_workspace(), open_studio() + availability(launch))
+    return (hero("@STUDIO_NAME.", lead, studio_workspace(), (actions(True) if launch else open_studio()) + availability(launch))
             + section("From the installation to a design", rows([
                 ("Choose your geometry", "For a spacer ring, set outside diameter, opening and thickness. For a mounting plate, define the speaker and factory fastener patterns."),
                 ("Inspect the design", "Rotate the ring, compare top and side views, and check the measurements against the actual speaker and mounting surface."),
@@ -223,7 +229,7 @@ def about():
 
 
 def orders(launch):
-    shipping = ("There is no minimum merchandise spend. Standard shipping is free for eligible contiguous-US and District of Columbia destinations at $60 in merchandise after discounts. Below $60, Studio calculates shipping for your destination. Review eligibility and the final total at checkout." if launch else "Commercial ordering is not open. At launch, the intended offer has no minimum merchandise spend. Eligible contiguous-US and District of Columbia destinations qualify for free standard shipping at $60 in merchandise after discounts. Below $60, shipping is calculated for the destination.")
+    shipping = ("You can order a single ring. There is no minimum merchandise spend. Standard shipping is free to eligible addresses in the contiguous US and Washington, DC, when your merchandise total is $60 or more after discounts. Below $60, Studio calculates shipping for your destination. Review the total before you pay." if launch else "Commercial ordering is not open. At launch, the intended offer has no minimum merchandise spend. Eligible contiguous-US and District of Columbia destinations qualify for free standard shipping at $60 in merchandise after discounts. Below $60, shipping is calculated for the destination.")
     return hero("Shipping, orders<br>&amp; returns.", "For help with a project or an order, contact Hall Integrated Systems, LLC and include the relevant project or order reference.") + section("Customer information", rows([
         ("Shipping eligibility", shipping),
         ("Receipt &amp; order help", "Keep your confirmation and receipt. If you need help recovering an order, use the receipt recovery option provided with your Studio order or contact support with the order reference and the email used for checkout."),
