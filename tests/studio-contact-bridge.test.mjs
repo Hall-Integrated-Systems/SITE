@@ -11,7 +11,7 @@ function setup(fetch) {
   vm.runInNewContext(script, { window, fetch, JSON });
   return { sent, handlers, parent };
 }
-for (const origin of ['https://studio.hallintegratedsystems.com', 'https://shop.hallintegratedsystems.com']) {
+for (const origin of ['https://studio.hallintegratedsystems.com', 'https://shop.hallintegratedsystems.com', 'https://studio.unruled.works']) {
 test(`bridge accepts the Studio parent at ${origin} and sends one request`, async () => {
   const requests = [];
   const { sent, handlers, parent } = setup(async (url, options) => { requests.push({ url, options }); return { ok: true, json: async () => ({ ok: true }) }; });

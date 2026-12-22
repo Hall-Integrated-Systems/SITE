@@ -145,6 +145,27 @@ test("ring inquiries use a ring subject and transfer measurements without submit
   assert.equal(contact.getFetchCalls(), 0);
 });
 
+test("UNRULED support receives a ring from the original Studio window only", () => {
+  const contact = loadContactForm({ withOpener: true });
+  const receive = contact.windowHandlers.get("message");
+  const studio = "https://studio.unruled.works";
+  const hello = { type: "his-plate-contact-hello" };
+  const details = { type: "his-ring-contact-details", message: "180 × 156 × 12 mm", name: "", email: "" };
+  for (const origin of [studio + ".invalid", "http://studio.unruled.works", studio + ":444"]) {
+    receive({ origin, source: contact.opener, data: hello });
+  }
+  receive({ origin: studio, source: {}, data: hello });
+  assert.equal(contact.readyMessages.length, 0);
+  receive({ origin: studio, source: contact.opener, data: hello });
+  receive({ origin: "https://shop.hallintegratedsystems.com", source: contact.opener, data: details });
+  assert.equal(contact.fields.get("message").value, "");
+  receive({ origin: studio, source: contact.opener, data: details });
+  assert.equal(contact.fields.get("message").value, details.message);
+  assert.equal(contact.fields.get("subject").value, "Spacer ring inquiry");
+  assert.equal(contact.readyMessages.at(-1).origin, studio);
+  assert.equal(contact.getFetchCalls(), 0);
+});
+
 test("invalid email is rejected locally without sending", () => {
   const contact = loadContactForm();
   contact.fields.get("name").value = "Visitor";

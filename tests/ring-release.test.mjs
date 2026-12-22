@@ -16,8 +16,19 @@ test("the approved release sends individual buyers straight to the ring designer
     ], { encoding: "utf8" });
     assert.equal(result.status, 0, result.stderr);
     const read = name => readFileSync(join(dir, name), "utf8");
+    const origin = "https://unruled.works/";
+    const urlFor = route => origin + (route === "index.html" ? "" : route);
+    assert.equal(read("CNAME").trim(), "hallintegratedsystems.com");
+    assert.ok(read("robots.txt").includes("Sitemap: " + origin + "sitemap.xml"));
+    const indexed = [...read("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+    assert.deepEqual(indexed.sort(), routes.filter(route => route !== "404.html").map(urlFor).sort());
     for (const route of routes) {
       const page = read(route);
+      assert.ok(page.includes('<link rel="canonical" href="' + urlFor(route) + '">'), route);
+      assert.ok(page.includes('<meta property="og:url" content="' + urlFor(route) + '">'), route);
+      for (const key of ["og:image", "twitter:image"]) {
+        assert.ok(page.includes('"' + key + '" content="' + origin + 'assets/brand-social.png"'), route);
+      }
       assert.ok(page.includes('class="studio-button" href="' + studio + '/"'), route);
       assert.doesNotMatch(page, /shop\.hallintegratedsystems\.com|ordering is not open|checkout\.stripe\.com/i);
     }
