@@ -1,5 +1,5 @@
 (() => {
-  const studioOrigins = ['https://studio.hallintegratedsystems.com', 'https://shop.hallintegratedsystems.com'];
+  const studioOrigins = ['https://studio.hallintegratedsystems.com', 'https://shop.hallintegratedsystems.com', 'https://studio.unruled.works'];
   if (window.parent === window) return;
   let handled = false;
   window.addEventListener('message', async event => {
