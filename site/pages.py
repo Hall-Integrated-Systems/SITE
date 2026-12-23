@@ -228,9 +228,14 @@ def about():
     ]))
 
 
-def orders(launch):
+def orders(launch, order_url=""):
     shipping = ("You can order a single ring. There is no minimum merchandise spend. Standard shipping is free to eligible addresses in the contiguous US and Washington, DC, when your merchandise total is $60 or more after discounts. Below $60, Studio calculates shipping for your destination. Review the total before you pay." if launch else "Commercial ordering is not open. At launch, the intended offer has no minimum merchandise spend. Eligible contiguous-US and District of Columbia destinations qualify for free standard shipping at $60 in merchandise after discounts. Below $60, shipping is calculated for the destination.")
-    return hero("Shipping, orders<br>&amp; returns.", "For help with a project or an order, contact Hall Integrated Systems, LLC and include the relevant project or order reference.") + section("Customer information", rows([
+    lead = "For help with a project or an order, contact Hall Integrated Systems, LLC and include the relevant project or order reference."
+    extras = ""
+    if order_url:
+        lead = "Verify the email you used at checkout to see your orders."
+        extras = '<div class="actions">' + link("My orders", order_url, "button", "↗") + '</div>'
+    return hero("Shipping, orders<br>&amp; returns.", lead, extras=extras) + section("Customer information", rows([
         ("Shipping eligibility", shipping),
         ("Receipt &amp; order help", "Keep your confirmation and receipt. If you need help recovering an order, use the receipt recovery option provided with your Studio order or contact support with the order reference and the email used for checkout."),
         ("Changes or cancellations", "Contact support promptly with your order reference and the change you need. Support will check the order’s current status and available options."),
@@ -238,7 +243,7 @@ def orders(launch):
     ])) + spotlight("Need help with an order?", "Use the support form and include your order reference if available.", "@/contact.html", "Get order support")
 
 
-def render_body(route, launch, stock_feed=False, brand_intro=""):
+def render_body(route, launch, stock_feed=False, brand_intro="", order_url=""):
     if route == "index.html": return home(launch, brand_intro)
     if route == "products.html": return products(launch, stock_feed)
     if route == RING: return product(launch)
@@ -247,7 +252,7 @@ def render_body(route, launch, stock_feed=False, brand_intro=""):
     if route == "measurement-guide.html": return guide()
     if route == "design-fabrication.html": return development() + section("Printed cable comb", comb_photo() + link("Open the cable-comb record","@/"+ARCHIVE), cls="comb-record") + section("Earlier planning records", (PARTS / "history.html").read_text(encoding="utf-8"))
     if route == "about.html": return about()
-    if route == "orders.html": return orders(launch)
+    if route == "orders.html": return orders(launch, order_url)
     if route == ARCHIVE:
         latest = hero("Printed cable comb.", "The HIS-CA-001A cable-management project explores how to organize a bank of cables on a mounting panel. The photograph shows a physical print. This family is in development.", comb_photo())
         archive_note = '<aside class="archive-note"><div class="wrap">August 2026 archive · The four-channel REV-A study below records the design and open questions at that time.</div></aside>'
