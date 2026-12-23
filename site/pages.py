@@ -38,19 +38,22 @@ def availability(launch):
     return f'<p class="availability"><i aria-hidden="true"></i>{msg}</p>'
 
 
-def hero(title, lead, visual="", extras="", crumb="", brand_intro=""):
-    return f'<section class="hero {"split" if visual else "compact"}"><div class="wrap hero-grid"><div class="hero-copy">{crumb}{brand_intro}<h1>{title}</h1><p class="lead">{lead}</p>{extras}</div>{visual}</div></section>'
+def hero(title, lead, visual="", extras="", crumb="", cls=""):
+    layout = "split" if visual else "compact"
+    if cls:
+        layout += " " + cls
+    return f'<section class="hero {layout}"><div class="wrap hero-grid"><div class="hero-copy">{crumb}<h1>{title}</h1><p class="lead">{lead}</p>{extras}</div>{visual}</div></section>'
 
 
 def crumb(parent="Products", url="products.html"):
     return f'<div class="crumb"><a href="@/{url}">{parent}</a> / Spacer rings</div>'
 
 
-def plate():
-    return """<figure class="plate">
+def plate(mark=""):
+    return f"""<figure class="plate">
 <div class="plate-head"><span>Spacer ring</span><span>Isometric view</span></div>
 <div class="render"><img src="@/assets/field/ring-render.webp" width="800" height="450" fetchpriority="high" alt="Graphite digital rendering of the circular 17 millimeter reference spacer"></div>
-<figcaption><span>Digital reference</span><span>Example height <b>17.00</b> mm</span></figcaption></figure>"""
+<figcaption>{mark}<span>Digital reference</span><span>Example height <b>17.00</b> mm</span></figcaption></figure>"""
 
 
 def section(title, body, intro="", cls=""):
@@ -128,9 +131,9 @@ def home(launch, brand_intro=""):
                 "opening and thickness to see the ring in 3D and check the price.")
     pricing = ("Order online in supported sizes, starting with one ring." if launch else
                "At launch, commercially supported configurations will show a calculated price as you design. Ordering is not open yet.")
-    intro = hero("Your audio.<br><em>Your dimensions.</em><br>No compromises.", lead, plate(),
+    intro = hero("Your audio.<br><em>Your dimensions.</em><br>No compromises.", lead, plate(brand_intro),
                  (actions(True) if launch else open_studio()) + link("Explore components", "@/products.html") + f'<p class="availability">{pricing}</p>',
-                 brand_intro=brand_intro)
+                 cls="home-hero" if brand_intro else "")
     families = section("Choose your component.", product_cards(launch) + link("Browse all product families", "@/products.html"),
                        "Start with a speaker spacer ring, explore a mounting plate layout or follow a component in development.")
     return intro + families + spotlight("Take the measurements to Studio.",
