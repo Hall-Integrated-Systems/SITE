@@ -18,18 +18,24 @@ main :is(h1, h2) {
   letter-spacing: var(--unruled-display-tracking);
 }
 
-/* Keep the three approved headline lines on their existing grid. */
-.approved-hero-mark + h1 {
+/* Reserve 7.75em at the headline size as the grid reaches its maximum width. */
+@media (width > 900px) {
+  .home-hero .hero-grid {
+    grid-template-columns: minmax(min(37.2vw, 37.2rem), 1fr) minmax(0, 1.13fr);
+  }
+}
+
+.home-hero h1 {
   font-size: clamp(2.62rem, 4.8vw, 4.8rem);
   line-height: clamp(3.12rem, 5.46vw, 5.304rem);
 }
 
 @media (701px <= width <= 960px) {
-  .approved-hero-mark + h1 { font-size: clamp(2.25rem, 4.63vw, 2.9rem); }
+  .home-hero h1 { font-size: clamp(2.25rem, 4.63vw, 2.9rem); }
 }
 
 @media (max-width: 420px) {
-  .approved-hero-mark + h1 {
+  .home-hero h1 {
     font-size: clamp(1.78rem, 9.5vw, 2.48rem);
     line-height: clamp(2.392rem, 11.232vw, 2.787rem);
   }
@@ -45,17 +51,53 @@ main :is(h1, h2) {
   block-size: auto;
 }
 
-.approved-hero-mark {
-  inline-size: min(100%, 316px);
-  margin-block-end: clamp(19px, 3vw, 27px);
-  padding: 13px 17px;
-  border-radius: 4px;
+/* Keep the chrome artwork and the dimensions in one drawing title block. */
+.home-hero .plate {
+  container-type: inline-size;
+}
+
+.home-hero .plate figcaption {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 14px;
+  margin: 0;
+  padding: 15px clamp(14px, 2vw, 30px);
   background: var(--graphite);
+  color: #d0d9e8;
+  text-align: right;
+}
+
+.approved-hero-mark {
+  grid-row: 1 / 3;
+  inline-size: min(100%, 224px);
 }
 
 .approved-hero-mark img {
   inline-size: 100%;
   block-size: auto;
+}
+
+.home-hero .plate figcaption b {
+  color: var(--white);
+}
+
+@container (width < 450px) {
+  .home-hero .plate figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 16px;
+  }
+
+  .approved-hero-mark {
+    inline-size: 100%;
+    margin-bottom: 6px;
+  }
+
+  .approved-hero-mark img {
+    inline-size: min(100%, 212px);
+    margin-inline: auto;
+  }
 }
 
 .site-footer {
