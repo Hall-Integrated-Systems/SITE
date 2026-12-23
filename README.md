@@ -44,6 +44,14 @@ Private reviews use the same renderer. Supply an external brand JSON with `name`
 
 After separate authorization, a release can be staged in a fresh external directory with `--release`. The approved commercial Studio HTTPS origin is supplied through `--approved-shop-origin`; product calls to action then use the same `/spacer-ring/#design` path as the approved Studio entry. A brand file is independently optional. These options only render static files. The commerce service enforces availability and payment controls.
 
+### My orders
+
+The storefront sends customers to Studio at `/orders/`. Studio verifies the checkout email. The storefront never puts an email, order number or access code in the link. Keep the flag off until verification and order history work on the selected Studio deployment.
+
+For a private preview use `python site/build.py --out ../orders-preview --brand-file site/brand/unruled/brand.json --studio-url http://127.0.0.1:8787/ --lab-url http://127.0.0.1:8787/spacer-ring/#design --include-order-portal`. Substitute the local Studio port as needed. Only loopback origins (localhost, 127.0.0.1 or [::1]) are accepted for previews with this flag.
+
+For authorized staging, add `--include-order-portal` to an UNRULED build with `--release --approved-shop-origin https://studio.unruled.works --brand-file site/brand/unruled/brand.json` and a fresh external output directory. This generates static links in the main navigation, Customer care footer and order help page. Existing workflows leave them off. Run `node --test tests/order-portal.test.mjs tests/ring-release.test.mjs` to check the build.
+
 ## Deployment
 
 GitHub Pages serves `hallintegratedsystems.com` from the root of `main`. Render the approved UNRULED prelaunch in a clean directory outside the checkout and commit the generated pages and brand assets to that root for publication. The existing Azure Static Web Apps workflow builds the same prelaunch on main and keeps pull request previews in HIS. The contact API is hosted separately. [UNRULED brand standards](site/brand/unruled/BRAND-STANDARDS.md)

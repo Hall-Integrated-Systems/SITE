@@ -1,0 +1,9 @@
+/* Fit the sixth link without changing the mobile menu or its 900px breakpoint. */
+@media (900px < width <= 1180px) {
+  .navbar { gap: 12px; }
+  .nav-links { gap: clamp(10px, 5vw - 35px, 20px); }
+  .nav-links a { font-size: 14px; }
+  .studio-button { gap: .6em; padding-inline: .9em; }
+  .studio-full { display: none; }
+  .studio-short { display: inline; }
+}
