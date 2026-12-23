@@ -10,6 +10,7 @@ from pages import PAGES, render_body, LAB, STUDIO
 
 ROOT = Path(__file__).resolve().parents[1]
 DOMAIN = "https://hallintegratedsystems.com/"
+UNRULED_STUDIO = "https://studio.unruled.works/"
 NAV = [("Products", "products.html"), ("Measurement guide", "measurement-guide.html"),
        ("For installers", "installers.html"), ("About", "about.html")]
 FOOTER = [("Explore", [("Products", "products.html"), ("@STUDIO_NAME", "studio.html"),
@@ -76,6 +77,9 @@ def build(out, brand, launch, studio, lab, release=False, stock_feed=False):
     (out / "products").mkdir(exist_ok=True)
     brand_name = brand["name"] if brand else "Hall Integrated Systems"
     studio_name = brand_name + " Studio" if brand else "Hall Design Studio"
+    # The public storefront and its Pages origin share an artifact. Preserve the origin's CNAME.
+    unruled_store = release and launch and brand_name == "UNRULED" and studio == UNRULED_STUDIO
+    public_root = "https://unruled.works/" if unruled_store else DOMAIN
     social_asset = "assets/field/social.jpg"
 
     def identity(value):
@@ -105,7 +109,7 @@ def build(out, brand, launch, studio, lab, release=False, stock_feed=False):
             return f'<a href="{href(path)}"{current}>{escape(identity(label))}</a>'
         body = identity(render_body(route, launch, stock_feed, brand_intro)).replace("@/", prefix).replace("@LAB", escape(lab, quote=True)).replace("@STUDIO", escape(studio, quote=True)).replace("@PLATE", escape(studio.rstrip("/") + "/spacer-ring/#plate", quote=True))
         catalog_script = '<script type="module" src="stock-catalog.js"></script>' if stock_feed and route == "products.html" else ''
-        canonical = DOMAIN + ("" if route == "index.html" else route)
+        canonical = public_root + ("" if route == "index.html" else route)
         foot = "".join('<div><strong>' + label + '</strong>' + "".join(nav(*item) for item in links) + '</div>' for label, links in FOOTER)
         menu = "".join("<li>" + nav(*item) + "</li>" for item in NAV + [("Contact", "contact.html")])
         page_title = escape(identity(title) + " | " + brand_name)
@@ -138,9 +142,9 @@ const tag = document.createElement('script'); tag.async = true; tag.src = 'https
 <title>{page_title}</title><meta name="description" content="{escape(description)}">{robots}
 <link rel="canonical" href="{canonical}"><meta property="og:type" content="website">
 <meta property="og:url" content="{canonical}"><meta property="og:title" content="{page_title}">
-<meta property="og:description" content="{escape(description)}"><meta property="og:image" content="{DOMAIN}{social_asset}">
+<meta property="og:description" content="{escape(description)}"><meta property="og:image" content="{public_root}{social_asset}">
 <meta property="og:site_name" content="{escape(brand_name)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="{escape(image_alt)}"><meta name="twitter:image" content="{DOMAIN}{social_asset}"><meta name="twitter:image:alt" content="{escape(image_alt)}">
+<meta property="og:image:alt" content="{escape(image_alt)}"><meta name="twitter:image" content="{public_root}{social_asset}"><meta name="twitter:image:alt" content="{escape(image_alt)}">
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#19202B">
 <link rel="icon" href="{href('assets/brand-symbol.svg' if brand else 'assets/his-mark.png')}">
 <link rel="preload" as="font" href="{href('assets/fonts/instrument-sans.woff2')}" type="font/woff2" crossorigin>
@@ -160,9 +164,9 @@ const tag = document.createElement('script'); tag.async = true; tag.src = 'https
         if route == "404.html":
             html = html.replace('<meta charset="utf-8">','<meta charset="utf-8"><base href="/">')
         (out / route).write_text(html, encoding="utf-8", newline="\n")
-    records = [f"<url><loc>{DOMAIN}{'' if p == 'index.html' else p}</loc></url>" for p in public_pages]
+    records = [f"<url><loc>{public_root}{'' if p == 'index.html' else p}</loc></url>" for p in public_pages]
     (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(records) + "\n</urlset>\n", encoding="utf-8")
-    (out / "robots.txt").write_text("User-agent: *\nDisallow: /\n" if preview else f"User-agent: *\nAllow: /\nSitemap: {DOMAIN}sitemap.xml\n", encoding="utf-8")
+    (out / "robots.txt").write_text("User-agent: *\nDisallow: /\n" if preview else f"User-agent: *\nAllow: /\nSitemap: {public_root}sitemap.xml\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
@@ -181,9 +185,10 @@ if __name__ == "__main__":
     if args.approved_shop_origin:
         origin = urlsplit(args.approved_shop_origin)
         if (not args.release or origin.scheme != "https" or not origin.hostname or
-                origin.username or origin.password or origin.path not in ("", "/") or origin.query or origin.fragment):
+                origin.username is not None or origin.password is not None or origin.path not in ("", "/") or origin.query or origin.fragment):
             cli.error("Supply a permanent HTTPS origin with --release.")
-        args.lab_url = f"https://{origin.netloc}/spacer-ring/#design"
+        args.studio_url = f"https://{origin.netloc}/"
+        args.lab_url = args.studio_url + "spacer-ring/#design"
     if args.include_stock_feed and not (args.release and args.approved_shop_origin):
         cli.error("The stock feed requires --release and --approved-shop-origin.")
     build(args.out.resolve(), load_brand(args.brand_file) if args.brand_file else None, args.launch_preview or bool(args.approved_shop_origin), args.studio_url, args.lab_url, args.release, args.include_stock_feed)
